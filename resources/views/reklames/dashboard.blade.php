@@ -26,7 +26,7 @@
             font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
         }
         #map {
-            height: 560px;
+            height: 460px;
             width: 100%;
             z-index: 1;
         }
@@ -64,22 +64,38 @@
                         <h1 class="text-lg font-extrabold tracking-tight text-slate-900">VISUAL DASHBOARD</h1>
                         <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-blue-50 text-blue-700 border border-blue-200/80">
                             <span class="w-1.5 h-1.5 rounded-full bg-blue-600"></span>
-                            Persegi 200m × 200m
+                            Radius 100m (Diameter 200m)
+                        </span>
+                        <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200/80">
+                            Status: Konfirmasi
                         </span>
                     </div>
-                    <p class="text-xs text-slate-500 mt-0.5">Mesin Pencarian Lokasi Reklame (Terdekat → Terjauh) • Data Dummy Aktif</p>
+                    <p class="text-xs text-slate-500 mt-0.5">
+                        Sinkron Google Sheet (Auto-update tiap {{ $autoSyncMinutes }} menit)
+                        <span class="mx-1 text-slate-300">•</span>
+                        Terakhir sync: <strong id="lastSyncedLabel" class="text-slate-700">{{ $lastSyncedAt ?? 'Belum pernah' }}</strong>
+                    </p>
                 </div>
             </div>
 
-            <div class="flex items-center gap-2.5">
-                <span class="hidden sm:inline-flex items-center gap-1.5 text-xs text-slate-600 bg-slate-100 px-3.5 py-2 rounded-xl border border-slate-200/80">
+            <div class="flex flex-wrap items-center gap-2">
+                <span class="hidden md:inline-flex items-center gap-1.5 text-xs text-slate-600 bg-slate-100 px-3.5 py-2 rounded-xl border border-slate-200/80">
                     <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4" />
                     </svg>
-                    <span>Total Database:</span>
+                    <span>Total Titik:</span>
                     <strong id="totalDbCount" class="text-slate-900 font-bold">{{ $totalDatabaseCount }}</strong>
-                    <span>titik</span>
                 </span>
+                <button
+                    type="button"
+                    id="syncSheetBtn"
+                    class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white text-sm font-semibold transition cursor-pointer shadow-sm"
+                >
+                    <svg id="syncSheetIcon" xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                    </svg>
+                    <span id="syncSheetText">Sync Sheet</span>
+                </button>
                 <button
                     type="button"
                     id="openAddModalBtn"
@@ -111,26 +127,33 @@
                         <span class="text-[11px] text-slate-400 font-medium mr-0.5">Contoh:</span>
                         <button
                             type="button"
-                            data-quick-query="Alun-Alun Karawang, Karawang Barat, Jawa Barat"
-                            data-quick-lat="-6.31030"
-                            data-quick-lng="107.29317"
+                            data-quick-query="Pusat Kota Karawang (Area ROIS PRAMONO)"
+                            data-quick-lat="-6.30911"
+                            data-quick-lng="107.30008"
                             class="quick-chip inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200/80 text-xs font-semibold transition cursor-pointer"
                         >
-                            Alun-Alun Karawang
+                            Pusat Karawang
                         </button>
                         <button
                             type="button"
-                            data-quick-query="IQBAL"
+                            data-quick-query="ROIS PRAMONO"
                             class="quick-chip inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200/80 text-xs font-semibold transition cursor-pointer"
                         >
-                            IQBAL
+                            ROIS PRAMONO
                         </button>
                         <button
                             type="button"
-                            data-quick-query="Galuh Mas, Karawang"
+                            data-quick-query="Juni Andika"
+                            class="quick-chip inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200/80 text-xs font-semibold transition cursor-pointer"
+                        >
+                            Juni Andika
+                        </button>
+                        <button
+                            type="button"
+                            data-quick-query="MULYONO"
                             class="quick-chip inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-slate-100 hover:bg-slate-200/70 text-slate-700 border border-slate-200 text-xs font-semibold transition cursor-pointer"
                         >
-                            Galuh Mas Karawang
+                            MULYONO
                         </button>
                     </div>
                 </div>
@@ -199,75 +222,70 @@
             </form>
         </section>
 
-        <!-- Main 2-Column Content -->
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-
-            <!-- Left Column: Results Accordion (Sesuai Sketsa) -->
-            <section class="lg:col-span-5 bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden flex flex-col">
-                <div class="px-5 py-4 border-b border-slate-200 bg-slate-50/80 flex flex-wrap items-center justify-between gap-2">
-                    <div>
-                        <h2 class="text-sm font-bold text-slate-900">Hasil Pencarian Reklame</h2>
-                        <p class="text-xs text-slate-500 mt-0.5">
-                            Ditemukan <strong id="resultCount" class="text-blue-700 font-bold">{{ $initialResult['count'] }}</strong> titik dalam area 200m × 200m
-                        </p>
-                    </div>
-                    <span class="inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
-                        Terdekat → Terjauh
-                    </span>
+        <!-- Layer 3: Interactive Map (Full Width) -->
+        <section class="bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden">
+            <div class="px-5 py-3.5 border-b border-slate-200 bg-slate-50/80 flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2.5">
+                    <h2 class="text-sm font-bold text-slate-900">Peta Area Lingkaran (Radius 100m / Diameter 200m)</h2>
+                    <button
+                        type="button"
+                        id="recenterMapBtn"
+                        class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-xs font-medium transition cursor-pointer"
+                        title="Pusatkan peta ke lingkaran area 200m"
+                    >
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4" />
+                        </svg>
+                        Pusatkan
+                    </button>
                 </div>
 
-                <div id="resultsContainer" class="divide-y divide-slate-200/80 max-h-[600px] overflow-y-auto">
-                    <!-- Rendered via JS -->
+                <label class="inline-flex items-center gap-2 text-xs font-medium text-slate-600 cursor-pointer select-none">
+                    <input type="checkbox" id="showOutsideToggle" checked class="rounded border-slate-300 text-blue-600 focus:ring-blue-500">
+                    Tampilkan titik di luar area
+                </label>
+            </div>
+
+            <div id="map"></div>
+
+            <div class="px-5 py-3 bg-slate-50/80 border-t border-slate-200 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-slate-600">
+                <div class="flex items-center gap-1.5">
+                    <span class="w-3 h-3 rounded-full bg-blue-600 inline-block border border-white shadow-sm"></span>
+                    <span>Titik Pencarian</span>
                 </div>
-            </section>
-
-            <!-- Right Column: Interactive Map -->
-            <section class="lg:col-span-7 bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden">
-                <div class="px-5 py-3.5 border-b border-slate-200 bg-slate-50/80 flex flex-wrap items-center justify-between gap-2">
-                    <div class="flex items-center gap-2.5">
-                        <h2 class="text-sm font-bold text-slate-900">Peta Area Persegi 200m × 200m</h2>
-                        <button
-                            type="button"
-                            id="recenterMapBtn"
-                            class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-xs font-medium transition cursor-pointer"
-                            title="Pusatkan peta ke area 200m × 200m"
-                        >
-                            <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4" />
-                            </svg>
-                            Pusatkan
-                        </button>
-                    </div>
-
-                    <label class="inline-flex items-center gap-2 text-xs font-medium text-slate-600 cursor-pointer select-none">
-                        <input type="checkbox" id="showOutsideToggle" checked class="rounded border-slate-300 text-blue-600 focus:ring-blue-500">
-                        Tampilkan titik di luar area
-                    </label>
+                <div class="flex items-center gap-1.5">
+                    <span class="w-3.5 h-3.5 rounded-full border-2 border-dashed border-blue-600 bg-blue-500/15 inline-block"></span>
+                    <span>Batas Lingkaran Radius 100m (Diameter 200m)</span>
                 </div>
-
-                <div id="map"></div>
-
-                <div class="px-5 py-3 bg-slate-50/80 border-t border-slate-200 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-slate-600">
-                    <div class="flex items-center gap-1.5">
-                        <span class="w-3 h-3 rounded-full bg-blue-600 inline-block border border-white shadow-sm"></span>
-                        <span>Titik Pencarian</span>
-                    </div>
-                    <div class="flex items-center gap-1.5">
-                        <span class="w-3.5 h-3.5 border-2 border-dashed border-blue-600 bg-blue-500/15 inline-block rounded-xs"></span>
-                        <span>Batas Persegi 200m × 200m</span>
-                    </div>
-                    <div class="flex items-center gap-1.5">
-                        <span class="w-3 h-3 rounded-full bg-emerald-600 inline-block border border-white shadow-sm"></span>
-                        <span>Reklame Dalam Area</span>
-                    </div>
-                    <div class="flex items-center gap-1.5">
-                        <span class="w-3 h-3 rounded-full bg-slate-400 inline-block border border-white shadow-sm"></span>
-                        <span>Reklame Luar Area</span>
-                    </div>
+                <div class="flex items-center gap-1.5">
+                    <span class="w-3 h-3 rounded-full bg-emerald-600 inline-block border border-white shadow-sm"></span>
+                    <span>Reklame Dalam Area</span>
                 </div>
-            </section>
+                <div class="flex items-center gap-1.5">
+                    <span class="w-3 h-3 rounded-full bg-slate-400 inline-block border border-white shadow-sm"></span>
+                    <span>Reklame Luar Area</span>
+                </div>
+            </div>
+        </section>
 
-        </div>
+        <!-- Layer 4: Detail Hasil Pencarian (Full Width Below Map) -->
+        <section id="detailSection" class="bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden flex flex-col">
+            <div class="px-5 py-4 border-b border-slate-200 bg-slate-50/80 flex flex-wrap items-center justify-between gap-2">
+                <div>
+                    <h2 class="text-sm font-bold text-slate-900">Detail Hasil Pencarian Reklame</h2>
+                    <p class="text-xs text-slate-500 mt-0.5">
+                        Ditemukan <strong id="resultCount" class="text-blue-700 font-bold">{{ $initialResult['count'] }}</strong> titik dalam lingkaran radius 100m (diameter 200m)
+                    </p>
+                </div>
+                <span class="inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+                    Terdekat → Terjauh
+                </span>
+            </div>
+
+            <div id="resultsContainer" class="divide-y divide-slate-200/80">
+                <!-- Rendered via JS -->
+            </div>
+        </section>
     </main>
 
     <!-- Add Reklame Modal -->
@@ -318,6 +336,11 @@
                     <input type="text" name="address" placeholder="Opsional: Jl. Pattimura No. 20" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:border-blue-500 focus:ring-4 focus:ring-blue-500/15 outline-none transition">
                 </div>
 
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Foto Lokasi Reklame (Opsional)</label>
+                    <input type="file" name="photo" accept="image/*" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs text-slate-600 file:mr-3 file:py-1 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 cursor-pointer">
+                </div>
+
                 <div id="addFormError" class="text-xs text-rose-600 font-semibold hidden"></div>
 
                 <div class="pt-2 flex justify-end gap-2">
@@ -332,10 +355,31 @@
         </div>
     </div>
 
+    <!-- Photo Lightbox Modal -->
+    <div id="photoLightboxModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/85 backdrop-blur-xs p-4">
+        <div class="relative max-w-3xl w-full bg-white rounded-2xl overflow-hidden shadow-2xl">
+            <div class="px-5 py-3 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+                <h4 id="lightboxTitle" class="text-sm font-bold text-slate-900 truncate">Foto Reklame</h4>
+                <button type="button" id="closeLightboxBtn" class="text-slate-500 hover:text-slate-800 p-1 rounded-lg hover:bg-slate-200/70 cursor-pointer">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+            <div class="bg-slate-950 flex items-center justify-center max-h-[78vh]">
+                <img id="lightboxImage" src="" alt="Foto Reklame" class="max-h-[78vh] w-auto object-contain">
+            </div>
+        </div>
+    </div>
+
+    <!-- Hidden inline file input for uploading photo to any existing billboard -->
+    <input type="file" id="inlinePhotoInput" accept="image/*" class="hidden">
+
     <script>
         const initialData = @json($initialResult);
         const searchUrl = "{{ route('reklames.search') }}";
         const suggestUrl = "{{ route('reklames.suggest') }}";
+        const syncUrl = "{{ route('reklames.sync') }}";
         const storeUrl = "{{ route('reklames.store') }}";
         const csrfToken = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
 
@@ -343,7 +387,7 @@
         let expandedId = initialData.results.length > 0 ? initialData.results[0].id : null;
         let map = null;
         let layerGroup = null;
-        let currentRectangle = null;
+        let currentCircle = null;
         let markerById = {};
         let suggestTimer = null;
 
@@ -402,18 +446,15 @@
             layerGroup.clearLayers();
             markerById = {};
 
-            const { center, bounds, results, outside_points } = currentData;
+            const { center, radius_m, results, outside_points } = currentData;
 
-            const squareBounds = [
-                [bounds.min_lat, bounds.min_lng],
-                [bounds.max_lat, bounds.max_lng],
-            ];
-            currentRectangle = L.rectangle(squareBounds, {
+            currentCircle = L.circle([center.lat, center.lng], {
+                radius: radius_m || 100,
                 color: '#2563eb',
                 weight: 2.5,
                 dashArray: '6, 6',
                 fillColor: '#3b82f6',
-                fillOpacity: 0.12,
+                fillOpacity: 0.14,
             }).addTo(layerGroup);
 
             const centerMarker = L.marker([center.lat, center.lng], {
@@ -424,7 +465,7 @@
                 <div class="text-xs">
                     <div class="font-bold text-blue-700">Titik Pencarian</div>
                     <div class="font-mono mt-0.5">${center.lat.toFixed(5)}, ${center.lng.toFixed(5)}</div>
-                    <div class="text-slate-500 mt-1">Area: Persegi 200m × 200m</div>
+                    <div class="text-slate-500 mt-1">Area: Lingkaran Radius ${radius_m || 100}m (Diameter ${(radius_m || 100) * 2}m)</div>
                 </div>
             `);
 
@@ -437,11 +478,16 @@
                     }).addTo(layerGroup);
 
                     marker.bindPopup(`
-                        <div class="text-xs space-y-1">
+                        <div class="text-xs space-y-1.5 min-w-[200px]">
+                            ${item.photo_url ? `<img src="${escapeHtml(item.photo_url)}" alt="${escapeHtml(item.owner_name)}" class="w-full h-24 object-cover rounded-lg border border-slate-200">` : ''}
                             <div class="font-bold text-slate-700">${escapeHtml(item.owner_name)} <span class="text-slate-400">(Luar Area)</span></div>
                             <div>Ukuran: <strong>${escapeHtml(item.size)}</strong></div>
-                            <div class="font-mono">${escapeHtml(item.coordinate_text)}</div>
+                            <div class="font-mono text-[11px]">${escapeHtml(item.coordinate_text)}</div>
                             <div>Jarak: <strong>${escapeHtml(item.distance_label)}</strong></div>
+                            <div class="pt-1 flex items-center gap-2 border-t border-slate-100">
+                                <a href="${escapeHtml(item.street_view_url)}" target="_blank" rel="noopener noreferrer" class="text-blue-600 hover:underline font-semibold">Street View 360° ↗</a>
+                                <a href="${escapeHtml(item.google_maps_url)}" target="_blank" rel="noopener noreferrer" class="text-slate-600 hover:underline font-semibold">Maps ↗</a>
+                            </div>
                         </div>
                     `);
                 });
@@ -454,11 +500,16 @@
                 }).addTo(layerGroup);
 
                 marker.bindPopup(`
-                    <div class="text-xs space-y-1">
+                    <div class="text-xs space-y-1.5 min-w-[210px]">
+                        ${item.photo_url ? `<img src="${escapeHtml(item.photo_url)}" alt="${escapeHtml(item.owner_name)}" class="w-full h-24 object-cover rounded-lg border border-slate-200">` : ''}
                         <div class="font-bold text-emerald-700">#${index + 1} ${escapeHtml(item.owner_name)}</div>
                         <div>Ukuran: <strong>${escapeHtml(item.size)}</strong></div>
-                        <div class="font-mono">${escapeHtml(item.coordinate_text)}</div>
+                        <div class="font-mono text-[11px]">${escapeHtml(item.coordinate_text)}</div>
                         <div>Jarak: <strong>${escapeHtml(item.distance_label)}</strong></div>
+                        <div class="pt-1 flex items-center gap-2.5 border-t border-slate-100">
+                            <a href="${escapeHtml(item.street_view_url)}" target="_blank" rel="noopener noreferrer" class="text-blue-600 hover:underline font-semibold">Street View 360° ↗</a>
+                            <a href="${escapeHtml(item.google_maps_url)}" target="_blank" rel="noopener noreferrer" class="text-slate-600 hover:underline font-semibold">Google Maps ↗</a>
+                        </div>
                     </div>
                 `);
 
@@ -471,7 +522,7 @@
             });
 
             map.invalidateSize();
-            map.fitBounds(currentRectangle.getBounds().pad(0.28), { animate });
+            map.fitBounds(currentCircle.getBounds().pad(0.35), { animate });
         }
 
         function renderResults() {
@@ -489,8 +540,8 @@
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
                             </svg>
                         </div>
-                        <p class="text-sm font-bold text-slate-700">Tidak ada reklame dalam area 200m × 200m</p>
-                        <p class="text-xs text-slate-500 max-w-xs mx-auto">Coba geser titik lokasi pada peta atau klik tombol Contoh Lokasi PUPR di atas.</p>
+                        <p class="text-sm font-bold text-slate-700">Tidak ada reklame dalam radius 100m (diameter 200m)</p>
+                        <p class="text-xs text-slate-500 max-w-xs mx-auto">Coba geser titik lokasi pada peta atau klik salah satu tombol contoh di atas.</p>
                     </div>
                 `;
                 return;
@@ -526,67 +577,136 @@
                         </button>
 
                         ${isExpanded ? `
-                            <div class="px-5 pb-4 pt-1 space-y-3">
-                                <div class="overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-2xs">
-                                    <table class="w-full text-xs text-left">
-                                        <thead class="bg-slate-50 text-slate-600 border-b border-slate-200">
-                                            <tr>
-                                                <th class="px-3.5 py-2.5 font-semibold">Ukuran Reklame</th>
-                                                <th class="px-3.5 py-2.5 font-semibold">Koordinat</th>
-                                                <th class="px-3.5 py-2.5 font-semibold">Jarak</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody>
-                                            <tr class="text-slate-800">
-                                                <td class="px-3.5 py-2.5 font-semibold">${escapeHtml(item.size)}</td>
-                                                <td class="px-3.5 py-2.5 font-mono text-[11px]">${escapeHtml(item.coordinate_text)}</td>
-                                                <td class="px-3.5 py-2.5 font-bold text-emerald-700">${escapeHtml(item.distance_label)}</td>
-                                            </tr>
-                                        </tbody>
-                                    </table>
-                                </div>
-
-                                ${item.address ? `
-                                    <p class="text-xs text-slate-500 flex items-center gap-1.5">
-                                        <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 text-slate-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                                            <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
-                                        </svg>
-                                        <span>${escapeHtml(item.address)}</span>
-                                    </p>
-                                ` : ''}
-
-                                <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
-                                    <div class="flex flex-wrap items-center gap-1.5">
-                                        <button
-                                            type="button"
-                                            onclick="focusMarker(${item.id})"
-                                            class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold cursor-pointer transition"
-                                        >
-                                            Fokus di Peta
-                                        </button>
-                                        <button
-                                            type="button"
-                                            onclick="copyCoordinate('${escapeHtml(item.coordinate_text)}', this)"
-                                            class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold cursor-pointer transition"
-                                        >
-                                            Salin
-                                        </button>
-                                        <a
-                                            href="https://www.google.com/maps?q=${item.latitude},${item.longitude}"
-                                            target="_blank"
-                                            rel="noopener noreferrer"
-                                            class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold transition"
-                                        >
-                                            Google Maps ↗
-                                        </a>
+                            <div class="px-5 pb-5 pt-1">
+                                <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-start">
+                                    <!-- Media Card: Foto Asli atau Fallback Street View 360 -->
+                                    <div class="md:col-span-4">
+                                        ${item.photo_url ? `
+                                            <div class="rounded-xl border border-slate-200 bg-white overflow-hidden shadow-2xs">
+                                                <button
+                                                    type="button"
+                                                    onclick="openLightbox('${escapeHtml(item.photo_url)}', '${escapeHtml(item.owner_name)}')"
+                                                    class="relative group w-full block cursor-pointer"
+                                                    title="Klik untuk memperbesar foto"
+                                                >
+                                                    <img src="${escapeHtml(item.photo_url)}" alt="${escapeHtml(item.owner_name)}" class="w-full h-44 object-cover">
+                                                    <span class="absolute bottom-2 right-2 px-2 py-1 rounded-md bg-slate-900/75 text-white text-[10px] font-semibold group-hover:bg-slate-900 transition">
+                                                        Perbesar Foto
+                                                    </span>
+                                                </button>
+                                                <div class="px-3 py-2 bg-slate-50 border-t border-slate-200 flex items-center justify-between gap-2 text-[11px]">
+                                                    <button type="button" onclick="triggerPhotoUpload(${item.id})" class="font-semibold text-blue-600 hover:text-blue-800 cursor-pointer">
+                                                        Ganti Foto
+                                                    </button>
+                                                    <button type="button" onclick="deletePhoto(${item.id})" class="font-semibold text-rose-600 hover:text-rose-800 cursor-pointer">
+                                                        Hapus Foto
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        ` : `
+                                            <div class="rounded-xl border border-dashed border-slate-300 bg-gradient-to-br from-slate-50 to-blue-50/50 p-4 text-center space-y-2.5">
+                                                <div class="w-10 h-10 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center mx-auto">
+                                                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                                                    </svg>
+                                                </div>
+                                                <div>
+                                                    <div class="text-xs font-bold text-slate-800">Belum Ada Foto Reklame</div>
+                                                    <div class="text-[11px] text-slate-500 mt-0.5 font-mono">${escapeHtml(item.coordinate_text)}</div>
+                                                </div>
+                                                <div class="flex flex-col gap-1.5 pt-1">
+                                                    <a
+                                                        href="${escapeHtml(item.street_view_url)}"
+                                                        target="_blank"
+                                                        rel="noopener noreferrer"
+                                                        class="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold shadow-2xs transition"
+                                                    >
+                                                        <span>Lihat Street View 360° ↗</span>
+                                                    </a>
+                                                    <button
+                                                        type="button"
+                                                        onclick="triggerPhotoUpload(${item.id})"
+                                                        class="w-full inline-flex items-center justify-center gap-1 px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold cursor-pointer transition"
+                                                    >
+                                                        + Upload Foto Reklame
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        `}
                                     </div>
-                                    <button
-                                        type="button"
-                                        onclick="deleteReklame(${item.id}, '${escapeHtml(item.owner_name)}')"
-                                        class="px-2.5 py-1.5 rounded-lg text-rose-600 hover:bg-rose-50 text-xs font-semibold cursor-pointer transition"
-                                    >
-                                        Hapus
-                                    </button>
+
+                                    <!-- Table & Action Buttons -->
+                                    <div class="md:col-span-8 space-y-3">
+                                        <div class="overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-2xs">
+                                            <table class="w-full text-xs text-left">
+                                                <thead class="bg-slate-50 text-slate-600 border-b border-slate-200">
+                                                    <tr>
+                                                        <th class="px-3.5 py-2.5 font-semibold">Ukuran Reklame</th>
+                                                        <th class="px-3.5 py-2.5 font-semibold">Koordinat</th>
+                                                        <th class="px-3.5 py-2.5 font-semibold">Jarak</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    <tr class="text-slate-800">
+                                                        <td class="px-3.5 py-2.5 font-semibold">${escapeHtml(item.size)}</td>
+                                                        <td class="px-3.5 py-2.5 font-mono text-[11px]">${escapeHtml(item.coordinate_text)}</td>
+                                                        <td class="px-3.5 py-2.5 font-bold text-emerald-700">${escapeHtml(item.distance_label)}</td>
+                                                    </tr>
+                                                </tbody>
+                                            </table>
+                                        </div>
+
+                                        ${item.address ? `
+                                            <p class="text-xs text-slate-500 flex items-center gap-1.5">
+                                                <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 text-slate-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                                                </svg>
+                                                <span>${escapeHtml(item.address)}</span>
+                                            </p>
+                                        ` : ''}
+
+                                        <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+                                            <div class="flex flex-wrap items-center gap-1.5">
+                                                <button
+                                                    type="button"
+                                                    onclick="focusMarker(${item.id})"
+                                                    class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold cursor-pointer transition"
+                                                >
+                                                    Fokus di Peta
+                                                </button>
+                                                <button
+                                                    type="button"
+                                                    onclick="copyCoordinate('${escapeHtml(item.coordinate_text)}', this)"
+                                                    class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold cursor-pointer transition"
+                                                >
+                                                    Salin
+                                                </button>
+                                                <a
+                                                    href="${escapeHtml(item.street_view_url)}"
+                                                    target="_blank"
+                                                    rel="noopener noreferrer"
+                                                    class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-blue-200 bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-semibold transition"
+                                                >
+                                                    Street View 360° ↗
+                                                </a>
+                                                <a
+                                                    href="${escapeHtml(item.google_maps_url)}"
+                                                    target="_blank"
+                                                    rel="noopener noreferrer"
+                                                    class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold transition"
+                                                >
+                                                    Google Maps ↗
+                                                </a>
+                                            </div>
+                                            <button
+                                                type="button"
+                                                onclick="deleteReklame(${item.id}, '${escapeHtml(item.owner_name)}')"
+                                                class="px-2.5 py-1.5 rounded-lg text-rose-600 hover:bg-rose-50 text-xs font-semibold cursor-pointer transition"
+                                            >
+                                                Hapus
+                                            </button>
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
                         ` : ''}
@@ -598,6 +718,12 @@
         function renderAll(animate = true) {
             document.getElementById('activeLocationLabel').textContent = currentData.location_name || '-';
             document.getElementById('activeCoordLabel').textContent = `(${currentData.center.lat.toFixed(5)}, ${currentData.center.lng.toFixed(5)})`;
+            if (typeof currentData.total_database_count === 'number') {
+                document.getElementById('totalDbCount').textContent = currentData.total_database_count;
+            }
+            if (currentData.last_synced_at) {
+                document.getElementById('lastSyncedLabel').textContent = currentData.last_synced_at;
+            }
             renderResults();
             renderMap(animate);
         }
@@ -615,6 +741,7 @@
             if (!marker) {
                 return;
             }
+            document.getElementById('map').scrollIntoView({ behavior: 'smooth', block: 'center' });
             map.setView(marker.getLatLng(), 18, { animate: true });
             marker.openPopup();
         };
@@ -812,8 +939,8 @@
         });
 
         document.getElementById('recenterMapBtn').addEventListener('click', function () {
-            if (currentRectangle) {
-                map.fitBounds(currentRectangle.getBounds().pad(0.28), { animate: true });
+            if (currentCircle) {
+                map.fitBounds(currentCircle.getBounds().pad(0.35), { animate: true });
             }
         });
 
@@ -869,22 +996,15 @@
             const errorEl = document.getElementById('addFormError');
             errorEl.classList.add('hidden');
 
-            const body = {
-                owner_name: form.owner_name.value,
-                size: form.size.value,
-                latitude: parseFloat(form.latitude.value),
-                longitude: parseFloat(form.longitude.value),
-                address: form.address.value || null,
-            };
+            const formData = new FormData(form);
 
             const response = await fetch(storeUrl, {
                 method: 'POST',
                 headers: {
-                    'Content-Type': 'application/json',
                     'X-CSRF-TOKEN': csrfToken,
                     'Accept': 'application/json',
                 },
-                body: JSON.stringify(body),
+                body: formData,
             });
 
             const payload = await response.json();
@@ -901,6 +1021,81 @@
             await performSearchByCoords(currentData.center.lat, currentData.center.lng, currentData.location_name || '');
         });
 
+        let pendingPhotoReklameId = null;
+        const inlinePhotoInput = document.getElementById('inlinePhotoInput');
+
+        window.triggerPhotoUpload = function (id) {
+            pendingPhotoReklameId = id;
+            inlinePhotoInput.value = '';
+            inlinePhotoInput.click();
+        };
+
+        inlinePhotoInput.addEventListener('change', async function () {
+            if (!pendingPhotoReklameId || !inlinePhotoInput.files || !inlinePhotoInput.files[0]) {
+                return;
+            }
+
+            const formData = new FormData();
+            formData.append('photo', inlinePhotoInput.files[0]);
+
+            const response = await fetch(`/reklames/${pendingPhotoReklameId}/photo`, {
+                method: 'POST',
+                headers: {
+                    'X-CSRF-TOKEN': csrfToken,
+                    'Accept': 'application/json',
+                },
+                body: formData,
+            });
+
+            if (response.ok) {
+                const keepId = pendingPhotoReklameId;
+                await performSearchByCoords(currentData.center.lat, currentData.center.lng, currentData.location_name || '');
+                expandedId = keepId;
+                renderResults();
+            } else {
+                const payload = await response.json().catch(() => ({}));
+                alert(payload.message || 'Gagal mengunggah foto (maks 5MB, format gambar).');
+            }
+        });
+
+        window.deletePhoto = async function (id) {
+            if (!confirm('Hapus foto reklame ini?')) {
+                return;
+            }
+
+            const response = await fetch(`/reklames/${id}/photo`, {
+                method: 'DELETE',
+                headers: {
+                    'X-CSRF-TOKEN': csrfToken,
+                    'Accept': 'application/json',
+                },
+            });
+
+            if (response.ok) {
+                await performSearchByCoords(currentData.center.lat, currentData.center.lng, currentData.location_name || '');
+                expandedId = id;
+                renderResults();
+            }
+        };
+
+        const photoLightboxModal = document.getElementById('photoLightboxModal');
+        window.openLightbox = function (url, title) {
+            document.getElementById('lightboxImage').src = url;
+            document.getElementById('lightboxTitle').textContent = `Foto Reklame — ${title}`;
+            photoLightboxModal.classList.remove('hidden');
+            photoLightboxModal.classList.add('flex');
+        };
+        document.getElementById('closeLightboxBtn').addEventListener('click', function () {
+            photoLightboxModal.classList.add('hidden');
+            photoLightboxModal.classList.remove('flex');
+        });
+        photoLightboxModal.addEventListener('click', function (e) {
+            if (e.target === photoLightboxModal) {
+                photoLightboxModal.classList.add('hidden');
+                photoLightboxModal.classList.remove('flex');
+            }
+        });
+
         function escapeHtml(str) {
             if (str === null || str === undefined) {
                 return '';
@@ -912,6 +1107,53 @@
                 .replace(/"/g, '&quot;')
                 .replace(/'/g, '&#039;');
         }
+
+        document.getElementById('syncSheetBtn').addEventListener('click', async function () {
+            const btn = document.getElementById('syncSheetBtn');
+            const icon = document.getElementById('syncSheetIcon');
+            const textEl = document.getElementById('syncSheetText');
+            const errorEl = document.getElementById('searchError');
+
+            btn.disabled = true;
+            btn.classList.add('opacity-75');
+            icon.classList.add('animate-spin');
+            textEl.textContent = 'Menyinkronkan...';
+            errorEl.classList.add('hidden');
+
+            try {
+                const response = await fetch(syncUrl, {
+                    method: 'POST',
+                    headers: {
+                        'X-CSRF-TOKEN': csrfToken,
+                        'Accept': 'application/json',
+                    },
+                });
+                const payload = await response.json();
+
+                if (!response.ok) {
+                    errorEl.textContent = payload.message || 'Gagal sinkronisasi Google Sheet.';
+                    errorEl.classList.remove('hidden');
+                    return;
+                }
+
+                document.getElementById('totalDbCount').textContent = payload.total_database_count;
+                document.getElementById('lastSyncedLabel').textContent = payload.synced_at;
+
+                await performSearchByCoords(
+                    currentData.center.lat,
+                    currentData.center.lng,
+                    currentData.location_name || ''
+                );
+            } catch (e) {
+                errorEl.textContent = 'Gagal terhubung saat menyinkronkan Google Sheet.';
+                errorEl.classList.remove('hidden');
+            } finally {
+                btn.disabled = false;
+                btn.classList.remove('opacity-75');
+                icon.classList.remove('animate-spin');
+                textEl.textContent = 'Sync Sheet';
+            }
+        });
 
         document.addEventListener('DOMContentLoaded', initMap);
     </script>

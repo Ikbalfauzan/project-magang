@@ -3,39 +3,68 @@
 namespace App\Http\Controllers;
 
 use App\Models\Reklame;
+use App\Services\GoogleSheetReklameSync;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 
 class ReklameController extends Controller
 {
-    private const HALF_SQUARE_METERS = 100.0;
+    private const SEARCH_RADIUS_METERS = 100.0;
 
     private const EARTH_RADIUS_METERS = 6371000.0;
 
-    private const DEFAULT_LAT = -6.31030;
+    private const DEFAULT_LAT = -6.30911;
 
-    private const DEFAULT_LNG = 107.29317;
+    private const DEFAULT_LNG = 107.30008;
 
-    private const DEFAULT_PLACE_NAME = 'Alun-Alun Karawang, Karawang Barat, Jawa Barat';
+    private const DEFAULT_PLACE_NAME = 'Pusat Kota Karawang (Area ROIS PRAMONO)';
+
+    public function __construct(private readonly GoogleSheetReklameSync $sheetSync) {}
 
     /**
      * Display the visual dashboard for billboard location search.
      */
     public function index(Request $request): View
     {
+        $this->sheetSync->syncIfStale();
+
         $parsed = $this->parseCoordinates((string) $request->query('koordinat', ''));
         $lat = $parsed['lat'] ?? self::DEFAULT_LAT;
         $lng = $parsed['lng'] ?? self::DEFAULT_LNG;
 
-        $searchResult = $this->findWithinSquare($lat, $lng, self::DEFAULT_PLACE_NAME);
+        $searchResult = $this->findWithinCircle($lat, $lng, self::DEFAULT_PLACE_NAME);
 
         return view('reklames.dashboard', [
             'initialQuery' => self::DEFAULT_PLACE_NAME,
             'initialResult' => $searchResult,
             'totalDatabaseCount' => Reklame::query()->count(),
+            'lastSyncedAt' => $this->sheetSync->lastSyncedAt(),
+            'autoSyncMinutes' => (int) config('reklame.auto_sync_minutes', 5),
         ]);
+    }
+
+    /**
+     * Manually force-sync data from the Google Spreadsheet.
+     */
+    public function sync(): JsonResponse
+    {
+        try {
+            $summary = $this->sheetSync->sync();
+
+            return response()->json([
+                'message' => "Sinkronisasi berhasil: {$summary['synced_count']} titik Konfirmasi dimuat.",
+                'synced_count' => $summary['synced_count'],
+                'total_database_count' => $summary['total_database_count'],
+                'synced_at' => $summary['synced_at'],
+            ]);
+        } catch (\Throwable $e) {
+            return response()->json([
+                'message' => $e->getMessage(),
+            ], 502);
+        }
     }
 
     /**
@@ -53,7 +82,7 @@ class ReklameController extends Controller
         $localMatches = Reklame::query()
             ->where('owner_name', 'like', "%{$query}%")
             ->orWhere('address', 'like', "%{$query}%")
-            ->limit(4)
+            ->limit(5)
             ->get();
 
         foreach ($localMatches as $item) {
@@ -84,6 +113,8 @@ class ReklameController extends Controller
      */
     public function search(Request $request): JsonResponse
     {
+        $this->sheetSync->syncIfStale();
+
         $latParam = $request->query('lat');
         $lngParam = $request->query('lng');
         $locationName = trim((string) $request->query('location_name', ''));
@@ -97,7 +128,7 @@ class ReklameController extends Controller
             }
 
             return response()->json(
-                $this->findWithinSquare($lat, $lng, $locationName !== '' ? $locationName : sprintf('%.5f, %.5f', $lat, $lng))
+                $this->findWithinCircle($lat, $lng, $locationName !== '' ? $locationName : sprintf('%.5f, %.5f', $lat, $lng))
             );
         }
 
@@ -108,23 +139,20 @@ class ReklameController extends Controller
             ], 422);
         }
 
-        // 1. If user still enters coordinates directly (e.g. "-6.23670, 106.79950")
         $parsed = $this->parseCoordinates($query);
         if ($parsed !== null) {
             return response()->json(
-                $this->findWithinSquare($parsed['lat'], $parsed['lng'], sprintf('%.5f, %.5f', $parsed['lat'], $parsed['lng']))
+                $this->findWithinCircle($parsed['lat'], $parsed['lng'], sprintf('%.5f, %.5f', $parsed['lat'], $parsed['lng']))
             );
         }
 
-        // 2. Try geocoding place name via OpenStreetMap Nominatim
         $places = $this->geocodePlace($query, 1);
         if ($places !== []) {
             return response()->json(
-                $this->findWithinSquare($places[0]['lat'], $places[0]['lng'], $places[0]['display_name'])
+                $this->findWithinCircle($places[0]['lat'], $places[0]['lng'], $places[0]['display_name'])
             );
         }
 
-        // 3. Fallback: match local owner_name or address in database
         $localMatch = Reklame::query()
             ->where('owner_name', 'like', "%{$query}%")
             ->orWhere('address', 'like', "%{$query}%")
@@ -134,17 +162,17 @@ class ReklameController extends Controller
             $label = "{$localMatch->owner_name}" . ($localMatch->address ? " ({$localMatch->address})" : '');
 
             return response()->json(
-                $this->findWithinSquare($localMatch->latitude, $localMatch->longitude, $label)
+                $this->findWithinCircle($localMatch->latitude, $localMatch->longitude, $label)
             );
         }
 
         return response()->json([
-            'message' => "Lokasi atau nama \"{$query}\" tidak ditemukan. Coba nama tempat yang lebih spesifik (misal: Blok M Jakarta).",
+            'message' => "Lokasi atau nama \"{$query}\" tidak ditemukan. Coba nama tempat yang lebih spesifik (misal: Karawang Barat).",
         ], 404);
     }
 
     /**
-     * Store a new billboard location.
+     * Store a new billboard location manually.
      */
     public function store(Request $request): JsonResponse
     {
@@ -155,9 +183,21 @@ class ReklameController extends Controller
             'longitude' => ['required', 'numeric', 'between:-180,180'],
             'address' => ['nullable', 'string', 'max:255'],
             'notes' => ['nullable', 'string', 'max:500'],
+            'photo' => ['nullable', 'image', 'max:5120'],
         ]);
 
-        $reklame = Reklame::query()->create($validated);
+        $photoPath = null;
+        if ($request->hasFile('photo')) {
+            $photoPath = $request->file('photo')->store('reklames', 'public');
+        }
+
+        unset($validated['photo']);
+
+        $reklame = Reklame::query()->create([
+            ...$validated,
+            'source' => 'manual',
+            'photo_path' => $photoPath,
+        ]);
 
         return response()->json([
             'message' => 'Data reklame berhasil ditambahkan.',
@@ -166,15 +206,62 @@ class ReklameController extends Controller
     }
 
     /**
+     * Upload or replace a billboard photo.
+     */
+    public function uploadPhoto(Request $request, Reklame $reklame): JsonResponse
+    {
+        $request->validate([
+            'photo' => ['required', 'image', 'max:5120'],
+        ]);
+
+        $this->deleteLocalPhotoFile($reklame->photo_path);
+
+        $path = $request->file('photo')->store('reklames', 'public');
+        $reklame->update(['photo_path' => $path]);
+
+        return response()->json([
+            'message' => 'Foto reklame berhasil diunggah.',
+            'photo_url' => $reklame->resolvePhotoUrl(),
+        ]);
+    }
+
+    /**
+     * Remove a billboard photo.
+     */
+    public function deletePhoto(Reklame $reklame): JsonResponse
+    {
+        $this->deleteLocalPhotoFile($reklame->photo_path);
+        $reklame->update(['photo_path' => null]);
+
+        return response()->json([
+            'message' => 'Foto reklame berhasil dihapus.',
+        ]);
+    }
+
+    /**
      * Delete a billboard location.
      */
     public function destroy(Reklame $reklame): JsonResponse
     {
+        $this->deleteLocalPhotoFile($reklame->photo_path);
         $reklame->delete();
 
         return response()->json([
             'message' => 'Data reklame berhasil dihapus.',
         ]);
+    }
+
+    private function deleteLocalPhotoFile(?string $photoPath): void
+    {
+        if (! is_string($photoPath) || trim($photoPath) === '') {
+            return;
+        }
+
+        if (str_starts_with($photoPath, 'http://') || str_starts_with($photoPath, 'https://')) {
+            return;
+        }
+
+        Storage::disk('public')->delete($photoPath);
     }
 
     /**
@@ -267,42 +354,32 @@ class ReklameController extends Controller
     }
 
     /**
-     * Find all billboards inside a 200m x 200m square centered at ($lat, $lng),
+     * Find all billboards inside a circle (radius 100m / diameter 200m) centered at ($lat, $lng),
      * sorted by distance ascending (closest to farthest).
      *
      * @return array{
      *     location_name: string,
      *     center: array{lat: float, lng: float},
-     *     bounds: array{min_lat: float, max_lat: float, min_lng: float, max_lng: float},
+     *     radius_m: float,
+     *     diameter_m: float,
      *     area_label: string,
      *     count: int,
+     *     total_database_count: int,
+     *     last_synced_at: string|null,
      *     results: list<array<string, mixed>>,
      *     outside_points: list<array<string, mixed>>
      * }
      */
-    private function findWithinSquare(float $lat, float $lng, string $locationName = ''): array
+    private function findWithinCircle(float $lat, float $lng, string $locationName = ''): array
     {
-        $deltaLat = rad2deg(self::HALF_SQUARE_METERS / self::EARTH_RADIUS_METERS);
-        $cosLat = max(0.0001, abs(cos(deg2rad($lat))));
-        $deltaLng = rad2deg(self::HALF_SQUARE_METERS / (self::EARTH_RADIUS_METERS * $cosLat));
-
-        $minLat = $lat - $deltaLat;
-        $maxLat = $lat + $deltaLat;
-        $minLng = $lng - $deltaLng;
-        $maxLng = $lng + $deltaLng;
-
         $allReklames = Reklame::query()->get();
 
         $inside = [];
         $outside = [];
 
         foreach ($allReklames as $reklame) {
-            $isInsideSquare = $reklame->latitude >= $minLat
-                && $reklame->latitude <= $maxLat
-                && $reklame->longitude >= $minLng
-                && $reklame->longitude <= $maxLng;
-
             $distance = $this->haversineMeters($lat, $lng, $reklame->latitude, $reklame->longitude);
+            $isInsideCircle = $distance <= self::SEARCH_RADIUS_METERS;
 
             $formatted = [
                 'id' => $reklame->id,
@@ -310,14 +387,17 @@ class ReklameController extends Controller
                 'size' => $reklame->size,
                 'latitude' => $reklame->latitude,
                 'longitude' => $reklame->longitude,
-                'coordinate_text' => sprintf('%.5f, %.5f', $reklame->latitude, $reklame->longitude),
+                'coordinate_text' => sprintf('%.6f, %.6f', $reklame->latitude, $reklame->longitude),
                 'address' => $reklame->address,
                 'notes' => $reklame->notes,
+                'photo_url' => $reklame->resolvePhotoUrl(),
+                'street_view_url' => "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint={$reklame->latitude},{$reklame->longitude}",
+                'google_maps_url' => "https://www.google.com/maps?q={$reklame->latitude},{$reklame->longitude}",
                 'distance_m' => round($distance, 1),
                 'distance_label' => '± ' . (int) round($distance) . ' m',
             ];
 
-            if ($isInsideSquare) {
+            if ($isInsideCircle) {
                 $inside[] = $formatted;
             } else {
                 $outside[] = $formatted;
@@ -333,14 +413,12 @@ class ReklameController extends Controller
                 'lat' => $lat,
                 'lng' => $lng,
             ],
-            'bounds' => [
-                'min_lat' => $minLat,
-                'max_lat' => $maxLat,
-                'min_lng' => $minLng,
-                'max_lng' => $maxLng,
-            ],
-            'area_label' => 'Persegi 200m × 200m',
+            'radius_m' => self::SEARCH_RADIUS_METERS,
+            'diameter_m' => self::SEARCH_RADIUS_METERS * 2,
+            'area_label' => 'Lingkaran Radius 100m (Diameter 200m)',
             'count' => count($inside),
+            'total_database_count' => $allReklames->count(),
+            'last_synced_at' => $this->sheetSync->lastSyncedAt(),
             'results' => $inside,
             'outside_points' => $outside,
         ];

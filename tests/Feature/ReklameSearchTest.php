@@ -2,14 +2,27 @@
 
 namespace Tests\Feature;
 
+use App\Models\Reklame;
+use App\Services\GoogleSheetReklameSync;
 use Database\Seeders\ReklameSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class ReklameSearchTest extends TestCase
 {
     use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        // Prevent automatic live HTTP calls during standard feature tests
+        Cache::put(GoogleSheetReklameSync::CACHE_COOLDOWN_KEY, true, now()->addMinutes(5));
+    }
 
     public function test_dashboard_renders_successfully(): void
     {
@@ -19,23 +32,25 @@ class ReklameSearchTest extends TestCase
 
         $response->assertStatus(200);
         $response->assertSee('VISUAL DASHBOARD');
-        $response->assertSee('Persegi 200m');
+        $response->assertSee('Radius 100m (Diameter 200m)');
+        $response->assertSee('Sync Sheet');
     }
 
-    public function test_search_filters_within_200m_square_and_sorts_by_distance(): void
+    public function test_search_filters_within_100m_radius_circle_and_sorts_by_distance(): void
     {
         $this->seed(ReklameSeeder::class);
 
         $response = $this->getJson('/reklames/search?koordinat=-6.31030,%20107.29317');
 
         $response->assertStatus(200);
-        $response->assertJsonPath('count', 5);
+        $response->assertJsonPath('radius_m', 100);
+        $response->assertJsonPath('count', 3);
 
         $results = $response->json('results');
-        $this->assertCount(5, $results);
+        $this->assertCount(3, $results);
 
         $owners = array_column($results, 'owner_name');
-        $this->assertSame(['IQBAL', 'ANDI PRATAMA', 'ILHAM', 'BAYU', 'SITI RAHMA'], $owners);
+        $this->assertSame(['IQBAL', 'ANDI PRATAMA', 'ILHAM'], $owners);
 
         $distances = array_column($results, 'distance_m');
         $sortedDistances = $distances;
@@ -61,7 +76,7 @@ class ReklameSearchTest extends TestCase
         $response = $this->getJson('/reklames/search?q=Alun-Alun%20Karawang');
 
         $response->assertStatus(200);
-        $response->assertJsonPath('count', 5);
+        $response->assertJsonPath('count', 3);
         $response->assertJsonPath('location_name', 'Alun-Alun Karawang, Karawang Barat, Jawa Barat');
     }
 
@@ -87,10 +102,10 @@ class ReklameSearchTest extends TestCase
         Http::fake([
             'nominatim.openstreetmap.org/*' => Http::response([
                 [
-                    'name' => 'Jl. Pattimura',
-                    'display_name' => 'Jl. Pattimura, Kebayoran Baru, Jakarta Selatan',
-                    'lat' => '-6.23640',
-                    'lon' => '106.79965',
+                    'name' => 'Jl. Kertabumi',
+                    'display_name' => 'Jl. Kertabumi, Karawang Barat, Jawa Barat',
+                    'lat' => '-6.31000',
+                    'lon' => '107.29332',
                 ],
             ], 200),
         ]);
@@ -116,8 +131,8 @@ class ReklameSearchTest extends TestCase
         $storeResponse = $this->postJson('/reklames', [
             'owner_name' => 'TEST PEMILIK',
             'size' => '4 x 8 x 1 muka',
-            'latitude' => -6.23670,
-            'longitude' => 106.79950,
+            'latitude' => -6.31030,
+            'longitude' => 107.29317,
             'address' => 'Jl. Contoh No. 1',
         ]);
 
@@ -127,6 +142,7 @@ class ReklameSearchTest extends TestCase
         $this->assertDatabaseHas('reklames', [
             'id' => $id,
             'owner_name' => 'TEST PEMILIK',
+            'source' => 'manual',
         ]);
 
         $deleteResponse = $this->deleteJson("/reklames/{$id}");
@@ -135,5 +151,98 @@ class ReklameSearchTest extends TestCase
         $this->assertDatabaseMissing('reklames', [
             'id' => $id,
         ]);
+    }
+
+    public function test_sync_parses_confirmed_dms_and_decimal_rows_and_preserves_manual_records(): void
+    {
+        Reklame::query()->create([
+            'source' => 'manual',
+            'owner_name' => 'MANUAL USER',
+            'size' => '2 x 2 x 1 muka',
+            'latitude' => -6.31000,
+            'longitude' => 107.30000,
+        ]);
+
+        Reklame::query()->create([
+            'source' => 'sheet',
+            'external_key' => 'OLD.RESI.99',
+            'owner_name' => 'STALE SHEET ROW',
+            'size' => '1 x 1',
+            'latitude' => -6.31000,
+            'longitude' => 107.30000,
+        ]);
+
+        $csv = implode("\n", [
+            'PERCEPATAN REKOMENDASI TEKNIS REKLAME 2026,,,,,,,,,,,,,',
+            'No,Nomor Resi,Jenis Permohonan Reklame,Nama Pemohon / Perusahaan,Kategori Pemohon,Masa Proses ,Ukuran / Spesifikasi,Luas/Besaran,Tanggal Masuk,Petugas,Status,Catatan / Keterangan Tambahan,TITIK KOORDINAT,Link BA',
+            '1,OL.I.59.26,Izin,SIGIT BUDI,Badan Usaha,14 Hari,"2.5 x 2.6 m",,2025-01-21,Addy,Dikembalikan,"6°24\'32.8""S 107°28\'32.0""E",,',
+            '2,OL.I.140.26,Izin,Deni Satria,Badan Usaha,10 Hari,3M X 1M X 2MK,,2025-01-21,Mona,Konfirmasi,"6°23\'50.1""S 107°28\'12.5""E",,',
+            '3,OL.I.275.26,Izin,"FRANKY M MARTONO, SE",Badan Usaha,10 Hari,6.95 m x 2.9 m,,2025-01-21,Mona,KOnfirmasi,">25m | 6°18\'22.9""S 107°16\'37.1""E",,',
+            '4,OL.II.2012.26,Izin,MULYONO,Badan Usaha,10 Hari,2.00 m x 1.00 m,,2025-01-21,Addy,konfirmasi,"-6.322633712866085, 107.33818808177848",,',
+            '5,OL.X.10487.26,Izin,Aulia Rachman,Badan Usaha,10 Hari,2m x 0.4m,,2025-01-21,Addy,Konfirmasi,,OL.X.10487.26 Aulia Rachman,',
+        ]);
+
+        Http::fake([
+            'docs.google.com/*' => Http::response($csv, 200),
+        ]);
+
+        $response = $this->postJson('/reklames/sync');
+
+        $response->assertStatus(200);
+        $response->assertJsonPath('synced_count', 3);
+        $response->assertJsonPath('total_database_count', 4);
+
+        $this->assertDatabaseHas('reklames', ['external_key' => 'OL.I.140.26', 'owner_name' => 'Deni Satria']);
+        $this->assertDatabaseHas('reklames', ['external_key' => 'OL.I.275.26', 'owner_name' => 'FRANKY M MARTONO, SE']);
+        $this->assertDatabaseHas('reklames', ['external_key' => 'OL.II.2012.26', 'owner_name' => 'MULYONO']);
+        $this->assertDatabaseHas('reklames', ['owner_name' => 'MANUAL USER', 'source' => 'manual']);
+
+        $this->assertDatabaseMissing('reklames', ['external_key' => 'OL.I.59.26']); // Dikembalikan excluded
+        $this->assertDatabaseMissing('reklames', ['external_key' => 'OL.X.10487.26']); // No valid coords
+        $this->assertDatabaseMissing('reklames', ['external_key' => 'OLD.RESI.99']); // Stale removed
+    }
+
+    public function test_search_returns_exact_street_view_url_and_handles_photo_upload_and_delete(): void
+    {
+        Storage::fake('public');
+
+        $reklame = Reklame::query()->create([
+            'source' => 'sheet',
+            'external_key' => 'OL.TEST.1',
+            'owner_name' => 'TEST STREET VIEW',
+            'size' => '4 x 6 x 2 muka',
+            'latitude' => -6.3091111,
+            'longitude' => 107.3000833,
+        ]);
+
+        $searchBefore = $this->getJson('/reklames/search?koordinat=-6.3091111,%20107.3000833');
+        $searchBefore->assertStatus(200);
+        $searchBefore->assertJsonPath('results.0.photo_url', null);
+        $searchBefore->assertJsonPath(
+            'results.0.street_view_url',
+            'https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=-6.3091111,107.3000833'
+        );
+
+        $file = UploadedFile::fake()->image('reklame.jpg', 640, 480);
+        $uploadResponse = $this->postJson("/reklames/{$reklame->id}/photo", [
+            'photo' => $file,
+        ]);
+        $uploadResponse->assertStatus(200);
+
+        $reklame->refresh();
+        $this->assertNotNull($reklame->photo_path);
+        Storage::disk('public')->assertExists($reklame->photo_path);
+
+        $searchAfter = $this->getJson('/reklames/search?koordinat=-6.3091111,%20107.3000833');
+        $searchAfter->assertStatus(200);
+        $this->assertNotNull($searchAfter->json('results.0.photo_url'));
+
+        $storedPath = $reklame->photo_path;
+        $deleteResponse = $this->deleteJson("/reklames/{$reklame->id}/photo");
+        $deleteResponse->assertStatus(200);
+
+        $reklame->refresh();
+        $this->assertNull($reklame->photo_path);
+        Storage::disk('public')->assertMissing($storedPath);
     }
 }
