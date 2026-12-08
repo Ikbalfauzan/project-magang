@@ -3,6 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Models\Reklame;
+use App\Models\User;
+use App\Services\ActivityLogger;
 use App\Services\GoogleSheetReklameSync;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -12,7 +14,7 @@ use Illuminate\View\View;
 
 class ReklameController extends Controller
 {
-    private const SEARCH_RADIUS_METERS = 100.0;
+    private const SEARCH_RADIUS_METERS = 200.0;
 
     private const EARTH_RADIUS_METERS = 6371000.0;
 
@@ -22,7 +24,10 @@ class ReklameController extends Controller
 
     private const DEFAULT_PLACE_NAME = 'Pusat Kota Karawang (Area ROIS PRAMONO)';
 
-    public function __construct(private readonly GoogleSheetReklameSync $sheetSync) {}
+    public function __construct(
+        private readonly GoogleSheetReklameSync $sheetSync,
+        private readonly ActivityLogger $logger
+    ) {}
 
     /**
      * Display the visual dashboard for billboard location search.
@@ -37,22 +42,34 @@ class ReklameController extends Controller
 
         $searchResult = $this->findWithinCircle($lat, $lng, self::DEFAULT_PLACE_NAME);
 
+        $pendingUsersCount = $request->user()?->isSuperAdmin()
+            ? User::query()->where('status', User::STATUS_PENDING)->count()
+            : 0;
+
         return view('reklames.dashboard', [
             'initialQuery' => self::DEFAULT_PLACE_NAME,
             'initialResult' => $searchResult,
             'totalDatabaseCount' => Reklame::query()->count(),
             'lastSyncedAt' => $this->sheetSync->lastSyncedAt(),
             'autoSyncMinutes' => (int) config('reklame.auto_sync_minutes', 5),
+            'pendingUsersCount' => $pendingUsersCount,
         ]);
     }
 
     /**
      * Manually force-sync data from the Google Spreadsheet.
      */
-    public function sync(): JsonResponse
+    public function sync(Request $request): JsonResponse
     {
         try {
             $summary = $this->sheetSync->sync();
+
+            $this->logger->log(
+                'reklame_sync',
+                "Sinkronisasi Google Sheet: {$summary['synced_count']} titik Konfirmasi dimuat",
+                $request->user(),
+                $request
+            );
 
             return response()->json([
                 'message' => "Sinkronisasi berhasil: {$summary['synced_count']} titik Konfirmasi dimuat.",
@@ -86,10 +103,18 @@ class ReklameController extends Controller
             ->get();
 
         foreach ($localMatches as $item) {
+            $coordLabel = sprintf('%.5f, %.5f', $item->latitude, $item->longitude);
+            $parts = array_filter([
+                $item->external_key,
+                $item->size,
+                $coordLabel,
+                $item->address,
+            ]);
+
             $suggestions[] = [
                 'type' => 'reklame',
                 'label' => $item->owner_name,
-                'sublabel' => $item->address ?: $item->size,
+                'sublabel' => implode(' • ', $parts),
                 'lat' => $item->latitude,
                 'lng' => $item->longitude,
             ];
@@ -199,6 +224,13 @@ class ReklameController extends Controller
             'photo_path' => $photoPath,
         ]);
 
+        $this->logger->log(
+            'reklame_create',
+            "Menambah data reklame milik {$reklame->owner_name} ({$reklame->latitude}, {$reklame->longitude})",
+            $request->user(),
+            $request
+        );
+
         return response()->json([
             'message' => 'Data reklame berhasil ditambahkan.',
             'data' => $reklame,
@@ -219,6 +251,13 @@ class ReklameController extends Controller
         $path = $request->file('photo')->store('reklames', 'public');
         $reklame->update(['photo_path' => $path]);
 
+        $this->logger->log(
+            'reklame_photo_upload',
+            "Mengunggah foto reklame milik {$reklame->owner_name}",
+            $request->user(),
+            $request
+        );
+
         return response()->json([
             'message' => 'Foto reklame berhasil diunggah.',
             'photo_url' => $reklame->resolvePhotoUrl(),
@@ -228,10 +267,17 @@ class ReklameController extends Controller
     /**
      * Remove a billboard photo.
      */
-    public function deletePhoto(Reklame $reklame): JsonResponse
+    public function deletePhoto(Request $request, Reklame $reklame): JsonResponse
     {
         $this->deleteLocalPhotoFile($reklame->photo_path);
         $reklame->update(['photo_path' => null]);
+
+        $this->logger->log(
+            'reklame_photo_delete',
+            "Menghapus foto reklame milik {$reklame->owner_name}",
+            $request->user(),
+            $request
+        );
 
         return response()->json([
             'message' => 'Foto reklame berhasil dihapus.',
@@ -239,12 +285,29 @@ class ReklameController extends Controller
     }
 
     /**
-     * Delete a billboard location.
+     * Delete a manually-added billboard location.
      */
-    public function destroy(Reklame $reklame): JsonResponse
+    public function destroy(Request $request, Reklame $reklame): JsonResponse
     {
+        if ($reklame->source === 'sheet') {
+            return response()->json([
+                'message' => 'Data dari Google Sheet tidak dapat dihapus dari web. Hapus langsung melalui Google Spreadsheet.',
+            ], 403);
+        }
+
+        $ownerName = $reklame->owner_name;
+        $lat = $reklame->latitude;
+        $lng = $reklame->longitude;
+
         $this->deleteLocalPhotoFile($reklame->photo_path);
         $reklame->delete();
+
+        $this->logger->log(
+            'reklame_delete',
+            "Menghapus data reklame milik {$ownerName} ({$lat}, {$lng})",
+            $request->user(),
+            $request
+        );
 
         return response()->json([
             'message' => 'Data reklame berhasil dihapus.',
@@ -354,7 +417,7 @@ class ReklameController extends Controller
     }
 
     /**
-     * Find all billboards inside a circle (radius 100m / diameter 200m) centered at ($lat, $lng),
+     * Find all billboards inside a circle (radius 200m / diameter 400m) centered at ($lat, $lng),
      * sorted by distance ascending (closest to farthest).
      *
      * @return array{
@@ -383,6 +446,8 @@ class ReklameController extends Controller
 
             $formatted = [
                 'id' => $reklame->id,
+                'source' => $reklame->source ?? 'manual',
+                'external_key' => $reklame->external_key,
                 'owner_name' => $reklame->owner_name,
                 'size' => $reklame->size,
                 'latitude' => $reklame->latitude,
@@ -415,7 +480,7 @@ class ReklameController extends Controller
             ],
             'radius_m' => self::SEARCH_RADIUS_METERS,
             'diameter_m' => self::SEARCH_RADIUS_METERS * 2,
-            'area_label' => 'Lingkaran Radius 100m (Diameter 200m)',
+            'area_label' => 'Lingkaran Radius 200m',
             'count' => count($inside),
             'total_database_count' => $allReklames->count(),
             'last_synced_at' => $this->sheetSync->lastSyncedAt(),

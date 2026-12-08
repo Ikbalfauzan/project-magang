@@ -3,915 +3,846 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Modul — Visual Dashboard Pencarian Lokasi Reklame</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <title>Modul Aplikasi — Pemetaan &amp; Radar Lokasi Reklame</title>
     <style>
+        @page {
+            size: A4;
+            margin: 18mm 18mm 18mm 18mm;
+        }
+
         :root {
-            --blue-600: #2563eb;
             --blue-700: #1d4ed8;
+            --blue-600: #2563eb;
             --blue-50: #eff6ff;
-            --slate-50: #f8fafc;
-            --slate-100: #f1f5f9;
-            --slate-200: #e2e8f0;
-            --slate-300: #cbd5e1;
-            --slate-500: #64748b;
-            --slate-600: #475569;
-            --slate-700: #334155;
-            --slate-800: #1e293b;
-            --slate-900: #0f172a;
+            --indigo-700: #4338ca;
+            --emerald-700: #047857;
             --emerald-600: #059669;
             --emerald-50: #ecfdf5;
-            --emerald-700: #047857;
-            --amber-50: #fffbeb;
+            --amber-800: #92400e;
             --amber-600: #d97706;
-            --amber-700: #b45309;
+            --amber-50: #fffbeb;
+            --rose-700: #be123c;
+            --rose-50: #fff1f2;
+            --slate-900: #0f172a;
+            --slate-800: #1e293b;
+            --slate-700: #334155;
+            --slate-600: #475569;
+            --slate-500: #64748b;
+            --slate-300: #cbd5e1;
+            --slate-200: #e2e8f0;
+            --slate-100: #f1f5f9;
+            --slate-50: #f8fafc;
         }
 
-        * { margin: 0; padding: 0; box-sizing: border-box; }
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
 
         body {
-            font-family: 'Plus Jakarta Sans', 'Segoe UI', system-ui, sans-serif;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
             color: var(--slate-800);
-            line-height: 1.7;
-            font-size: 11pt;
-            background: #fff;
+            font-size: 10.5pt;
+            line-height: 1.65;
+            background: #ffffff;
         }
 
-        .mono {
-            font-family: 'JetBrains Mono', 'Consolas', monospace;
+        code {
+            font-family: 'Consolas', 'Courier New', monospace;
+            background: var(--slate-100);
+            color: var(--slate-900);
+            padding: 1px 5px;
+            border-radius: 4px;
+            font-size: 9.2pt;
+            border: 1px solid var(--slate-200);
         }
 
-        /* ===== COVER PAGE ===== */
+        /* Cover Page */
         .cover {
-            height: 100vh;
+            min-height: 255mm;
             display: flex;
             flex-direction: column;
             justify-content: center;
             align-items: center;
             text-align: center;
-            padding: 60px;
-            page-break-after: always;
+            padding: 32px 24px;
+            border: 1.5px solid var(--slate-200);
+            border-radius: 16px;
+            background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
             position: relative;
-            overflow: hidden;
+            page-break-after: always;
         }
-        .cover::before {
-            content: '';
+
+        .cover-bar {
             position: absolute;
-            top: 0; left: 0; right: 0;
-            height: 6px;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 8px;
+            border-radius: 16px 16px 0 0;
             background: linear-gradient(90deg, var(--blue-600), var(--emerald-600), var(--blue-600));
         }
-        .cover-icon {
-            width: 80px; height: 80px;
+
+        .cover-logo {
+            width: 76px;
+            height: 76px;
             border-radius: 20px;
-            background: linear-gradient(135deg, var(--blue-600), #4f46e5);
-            display: flex; align-items: center; justify-content: center;
-            margin-bottom: 32px;
-            box-shadow: 0 8px 30px rgba(37, 99, 235, 0.25);
-        }
-        .cover-icon svg { width: 40px; height: 40px; }
-        .cover h1 {
-            font-size: 28pt;
-            font-weight: 800;
-            color: var(--slate-900);
-            letter-spacing: -0.5px;
-            margin-bottom: 8px;
-        }
-        .cover .subtitle {
-            font-size: 14pt;
-            color: var(--slate-500);
-            font-weight: 500;
-            margin-bottom: 40px;
-        }
-        .cover .badge {
-            display: inline-block;
-            padding: 8px 20px;
-            border-radius: 999px;
-            background: var(--blue-50);
-            color: var(--blue-700);
-            font-size: 11pt;
-            font-weight: 700;
-            border: 1.5px solid #bfdbfe;
-            margin-bottom: 48px;
-        }
-        .cover-meta {
-            color: var(--slate-500);
-            font-size: 10pt;
-            line-height: 2;
-        }
-        .cover-meta strong { color: var(--slate-700); }
-        .cover-footer {
-            position: absolute;
-            bottom: 40px;
-            font-size: 9pt;
-            color: var(--slate-400);
-        }
-
-        /* ===== TOC ===== */
-        .toc-page {
-            padding: 60px;
-            page-break-after: always;
-        }
-        .toc-page h2 {
-            font-size: 18pt;
-            font-weight: 800;
-            color: var(--slate-900);
-            margin-bottom: 6px;
-        }
-        .toc-page .toc-sub {
-            font-size: 10pt;
-            color: var(--slate-500);
-            margin-bottom: 32px;
-            padding-bottom: 16px;
-            border-bottom: 2px solid var(--slate-200);
-        }
-        .toc-section {
-            margin-bottom: 28px;
-        }
-        .toc-section-title {
-            font-size: 9pt;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 1.5px;
-            color: var(--blue-600);
-            margin-bottom: 12px;
-            padding-bottom: 8px;
-            border-bottom: 1px solid var(--slate-100);
-        }
-        .toc-item {
+            background: linear-gradient(135deg, var(--blue-600), var(--indigo-700));
             display: flex;
-            align-items: baseline;
-            justify-content: space-between;
-            padding: 6px 0;
-            font-size: 10.5pt;
-        }
-        .toc-item-title {
-            font-weight: 600;
-            color: var(--slate-800);
-        }
-        .toc-item-dots {
-            flex: 1;
-            border-bottom: 1px dotted var(--slate-300);
-            margin: 0 8px;
-            min-width: 20px;
-        }
-        .toc-item-page {
-            font-weight: 600;
-            color: var(--slate-500);
-            font-size: 10pt;
-        }
-
-        /* ===== CONTENT PAGES ===== */
-        .page {
-            padding: 48px 60px;
-            page-break-after: always;
-        }
-        .page:last-child {
-            page-break-after: auto;
-        }
-
-        /* Section divider */
-        .section-divider {
-            padding: 48px 60px;
-            page-break-after: always;
-            display: flex;
-            flex-direction: column;
+            align-items: center;
             justify-content: center;
-            min-height: 40vh;
+            margin-bottom: 24px;
+            box-shadow: 0 10px 24px rgba(37, 99, 235, 0.22);
         }
-        .section-divider .part-label {
-            font-size: 10pt;
+
+        .cover-logo svg {
+            width: 38px;
+            height: 38px;
+        }
+
+        .cover-kicker {
+            font-size: 9.5pt;
             font-weight: 700;
             text-transform: uppercase;
             letter-spacing: 2px;
             color: var(--blue-600);
-            margin-bottom: 12px;
+            margin-bottom: 10px;
         }
-        .section-divider h2 {
+
+        .cover h1 {
             font-size: 24pt;
             font-weight: 800;
             color: var(--slate-900);
+            line-height: 1.25;
             margin-bottom: 12px;
-        }
-        .section-divider p {
-            font-size: 11pt;
-            color: var(--slate-500);
-            max-width: 500px;
-        }
-        .section-divider .divider-line {
-            width: 60px;
-            height: 4px;
-            background: linear-gradient(90deg, var(--blue-600), var(--emerald-600));
-            border-radius: 2px;
-            margin-top: 20px;
+            max-width: 520px;
         }
 
-        /* Headings */
+        .cover-sub {
+            font-size: 12pt;
+            color: var(--slate-600);
+            max-width: 480px;
+            margin-bottom: 28px;
+        }
+
+        .cover-pill {
+            display: inline-block;
+            padding: 8px 18px;
+            border-radius: 999px;
+            background: var(--blue-50);
+            color: var(--blue-700);
+            border: 1.5px solid #bfdbfe;
+            font-weight: 700;
+            font-size: 10pt;
+            margin-bottom: 36px;
+        }
+
+        .cover-card {
+            width: 100%;
+            max-width: 440px;
+            text-align: left;
+            background: #ffffff;
+            border: 1px solid var(--slate-200);
+            border-radius: 12px;
+            padding: 16px 20px;
+            font-size: 9.5pt;
+            color: var(--slate-700);
+        }
+
+        .cover-card-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 5px 0;
+            border-bottom: 1px solid var(--slate-100);
+        }
+
+        .cover-card-row:last-child {
+            border-bottom: none;
+        }
+
+        .cover-footer {
+            position: absolute;
+            bottom: 24px;
+            font-size: 9pt;
+            color: var(--slate-500);
+        }
+
+        /* Chapter & Headings */
+        .chapter-start {
+            page-break-before: always;
+        }
+
+        .chapter-badge {
+            display: inline-block;
+            font-size: 8.5pt;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 1.4px;
+            color: var(--blue-700);
+            background: var(--blue-50);
+            border: 1px solid #bfdbfe;
+            padding: 3px 10px;
+            border-radius: 999px;
+            margin-bottom: 8px;
+        }
+
         h2 {
             font-size: 16pt;
             font-weight: 800;
             color: var(--slate-900);
             margin-bottom: 4px;
-            letter-spacing: -0.3px;
         }
-        h2 .num {
-            color: var(--blue-600);
-            margin-right: 4px;
-        }
-        .h2-sub {
+
+        .subtitle {
             font-size: 10pt;
             color: var(--slate-500);
-            margin-bottom: 20px;
-            padding-bottom: 14px;
+            padding-bottom: 12px;
+            margin-bottom: 16px;
             border-bottom: 2px solid var(--slate-200);
         }
+
         h3 {
-            font-size: 12pt;
+            font-size: 11.5pt;
             font-weight: 700;
             color: var(--slate-900);
-            margin-top: 24px;
+            margin-top: 16px;
             margin-bottom: 8px;
+            page-break-after: avoid;
         }
-        h3 .icon { margin-right: 6px; }
 
-        /* Paragraphs */
-        p { margin-bottom: 12px; color: var(--slate-700); }
+        p {
+            margin-bottom: 10px;
+            color: var(--slate-700);
+        }
+
+        ul, ol {
+            margin: 6px 0 12px 20px;
+            color: var(--slate-700);
+        }
+
+        li {
+            margin-bottom: 5px;
+        }
+
+        /* Cards & Boxes */
+        .box {
+            border-radius: 10px;
+            padding: 13px 16px;
+            margin: 12px 0;
+            page-break-inside: avoid;
+            font-size: 9.8pt;
+        }
+
+        .box.blue {
+            background: var(--blue-50);
+            border-left: 4px solid var(--blue-600);
+            color: var(--slate-800);
+        }
+
+        .box.green {
+            background: var(--emerald-50);
+            border-left: 4px solid var(--emerald-600);
+            color: var(--slate-800);
+        }
+
+        .box.amber {
+            background: var(--amber-50);
+            border-left: 4px solid var(--amber-600);
+            color: var(--slate-800);
+        }
+
+        .box-title {
+            font-weight: 700;
+            color: var(--slate-900);
+            margin-bottom: 4px;
+        }
 
         /* Tables */
+        .table-wrap {
+            border: 1px solid var(--slate-200);
+            border-radius: 10px;
+            overflow: hidden;
+            margin: 12px 0;
+            page-break-inside: avoid;
+        }
+
         table {
             width: 100%;
             border-collapse: collapse;
-            margin: 16px 0;
-            font-size: 10pt;
+            font-size: 9.5pt;
         }
+
         thead th {
             background: var(--slate-50);
             color: var(--slate-700);
             font-weight: 700;
             text-align: left;
-            padding: 10px 14px;
+            padding: 9px 12px;
             border-bottom: 2px solid var(--slate-200);
-            font-size: 9pt;
+            font-size: 8.5pt;
             text-transform: uppercase;
             letter-spacing: 0.5px;
         }
+
         tbody td {
-            padding: 10px 14px;
+            padding: 8px 12px;
             border-bottom: 1px solid var(--slate-100);
             vertical-align: top;
         }
-        tbody tr:last-child td { border-bottom: none; }
-        .table-wrap {
+
+        tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        /* Flow Steps */
+        .flow-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin: 14px 0;
+            page-break-inside: avoid;
+        }
+
+        .flow-card {
             border: 1px solid var(--slate-200);
             border-radius: 10px;
-            overflow: hidden;
-            margin: 16px 0;
-        }
-
-        /* Info boxes */
-        .info-box {
-            border-radius: 10px;
-            padding: 16px 20px;
-            margin: 16px 0;
-            font-size: 10pt;
-        }
-        .info-box.blue {
-            background: var(--blue-50);
-            border-left: 4px solid var(--blue-600);
-            color: var(--blue-700);
-        }
-        .info-box.green {
-            background: var(--emerald-50);
-            border-left: 4px solid var(--emerald-600);
-            color: var(--emerald-700);
-        }
-        .info-box.amber {
-            background: var(--amber-50);
-            border-left: 4px solid var(--amber-600);
-            color: var(--amber-700);
-        }
-        .info-box strong { display: block; margin-bottom: 4px; }
-
-        /* Bullets */
-        ul, ol { margin: 8px 0 14px 20px; color: var(--slate-700); }
-        li { margin-bottom: 6px; }
-
-        /* Code */
-        code {
-            font-family: 'JetBrains Mono', monospace;
-            background: var(--slate-100);
-            padding: 2px 6px;
-            border-radius: 4px;
-            font-size: 9.5pt;
-            color: var(--slate-800);
-        }
-
-        /* Status badges */
-        .badge-pass {
-            display: inline-block;
-            padding: 2px 10px;
-            border-radius: 999px;
-            background: var(--emerald-50);
-            color: var(--emerald-700);
-            font-size: 9pt;
-            font-weight: 700;
-        }
-        .badge-inside {
-            display: inline-block;
-            padding: 2px 10px;
-            border-radius: 999px;
-            background: var(--emerald-50);
-            color: var(--emerald-700);
-            font-size: 9pt;
-            font-weight: 600;
-        }
-        .badge-outside {
-            display: inline-block;
-            padding: 2px 10px;
-            border-radius: 999px;
-            background: #fef2f2;
-            color: #b91c1c;
-            font-size: 9pt;
-            font-weight: 600;
-        }
-        .badge-pending {
-            display: inline-block;
-            padding: 2px 10px;
-            border-radius: 999px;
-            background: var(--amber-50);
-            color: var(--amber-700);
-            font-size: 9pt;
-            font-weight: 600;
-        }
-
-        /* Flow diagram */
-        .flow {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            margin: 16px 0;
-            flex-wrap: wrap;
-        }
-        .flow-step {
-            background: var(--blue-50);
-            border: 1.5px solid #bfdbfe;
-            border-radius: 10px;
-            padding: 10px 16px;
-            font-size: 9.5pt;
-            font-weight: 600;
-            color: var(--blue-700);
-            text-align: center;
-            min-width: 110px;
-        }
-        .flow-arrow {
-            color: var(--slate-400);
-            font-size: 14pt;
-            font-weight: 700;
-        }
-
-        /* ASCII box */
-        .ascii-box {
+            padding: 12px;
             background: var(--slate-50);
+        }
+
+        .flow-num {
+            display: inline-block;
+            width: 22px;
+            height: 22px;
+            line-height: 22px;
+            text-align: center;
+            border-radius: 999px;
+            background: var(--blue-600);
+            color: #ffffff;
+            font-weight: 800;
+            font-size: 9pt;
+            margin-bottom: 6px;
+        }
+
+        .flow-title {
+            font-weight: 700;
+            font-size: 9.8pt;
+            color: var(--slate-900);
+            margin-bottom: 4px;
+        }
+
+        .flow-desc {
+            font-size: 8.8pt;
+            color: var(--slate-600);
+            line-height: 1.45;
+        }
+
+        /* Badges */
+        .pill {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 999px;
+            font-size: 8.5pt;
+            font-weight: 700;
+        }
+
+        .pill-green {
+            background: var(--emerald-50);
+            color: var(--emerald-700);
+            border: 1px solid #a7f3d0;
+        }
+
+        .pill-blue {
+            background: var(--blue-50);
+            color: var(--blue-700);
+            border: 1px solid #bfdbfe;
+        }
+
+        .pill-rose {
+            background: var(--rose-50);
+            color: var(--rose-700);
+            border: 1px solid #fecdd3;
+        }
+
+        /* TOC */
+        .toc-list {
+            margin-top: 16px;
+            border: 1px solid var(--slate-200);
+            border-radius: 12px;
+            padding: 18px 22px;
+            background: var(--slate-50);
+        }
+
+        .toc-item {
+            display: flex;
+            align-items: baseline;
+            padding: 7px 0;
+            border-bottom: 1px dashed var(--slate-200);
+            font-size: 10.5pt;
+        }
+
+        .toc-item:last-child {
+            border-bottom: none;
+        }
+
+        .toc-num {
+            width: 68px;
+            font-weight: 800;
+            color: var(--blue-600);
+            flex-shrink: 0;
+        }
+
+        .toc-title {
+            font-weight: 700;
+            color: var(--slate-900);
+        }
+
+        .toc-desc {
+            font-size: 9pt;
+            color: var(--slate-500);
+            margin-left: 8px;
+        }
+
+        /* Step cards */
+        .step-card {
             border: 1px solid var(--slate-200);
             border-radius: 10px;
-            padding: 20px 24px;
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 9pt;
-            line-height: 1.6;
-            color: var(--slate-700);
-            margin: 16px 0;
-            white-space: pre;
-            overflow-x: auto;
+            padding: 9px 14px;
+            margin-bottom: 7px;
+            page-break-inside: avoid;
+            font-size: 9.4pt;
+            line-height: 1.5;
         }
 
-        /* Page number footer */
-        .page-footer {
-            margin-top: 32px;
-            padding-top: 12px;
-            border-top: 1px solid var(--slate-200);
-            display: flex;
-            justify-content: space-between;
-            font-size: 8pt;
-            color: var(--slate-400);
-        }
-
-        /* Print styles */
-        @media print {
-            body { font-size: 10pt; }
-            .cover { height: 100vh; }
-            .page { padding: 36px 48px; }
-            .no-print { display: none !important; }
-            @page { margin: 0; size: A4; }
-        }
-
-        /* Print button */
-        .print-bar {
-            position: fixed;
-            top: 0; left: 0; right: 0;
-            background: var(--slate-900);
-            color: white;
-            padding: 12px 24px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 16px;
-            z-index: 999;
-            font-size: 10pt;
-        }
-        .print-bar button {
-            background: var(--blue-600);
-            color: white;
-            border: none;
-            padding: 8px 24px;
-            border-radius: 8px;
+        .step-head {
             font-weight: 700;
-            font-size: 10pt;
-            cursor: pointer;
-            font-family: inherit;
-        }
-        .print-bar button:hover { background: var(--blue-700); }
-        body { padding-top: 48px; }
-
-        @media print {
-            .print-bar { display: none !important; }
-            body { padding-top: 0; }
+            color: var(--slate-900);
+            margin-bottom: 3px;
+            font-size: 9.8pt;
         }
     </style>
 </head>
 <body>
 
-    <!-- Print Bar -->
-    <div class="print-bar no-print">
-        <span>📄 Modul Visual Dashboard Reklame</span>
-        <button onclick="window.print()">⬇ Simpan sebagai PDF (Ctrl + P)</button>
-    </div>
-
     <!-- ======================= COVER ======================= -->
     <div class="cover">
-        <div class="cover-icon">
-            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="white" stroke-width="2">
+        <div class="cover-bar"></div>
+
+        <div class="cover-logo">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="white" stroke-width="2.2">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
                 <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
             </svg>
         </div>
-        <h1>VISUAL DASHBOARD</h1>
-        <div class="subtitle">Pencarian Lokasi Reklame Berbasis Peta Interaktif</div>
-        <div class="badge">Area Pencarian: Persegi 200m × 200m</div>
-        <div class="cover-meta">
-            <strong>Teknologi:</strong> Laravel 13 (PHP 8.3) • Leaflet.js • Tailwind CSS v4<br>
-            <strong>Versi:</strong> Prototype 1.0 — Data Dummy Area Karawang<br>
-            <strong>Tanggal:</strong> November 2026
-        </div>
-        <div class="cover-footer">Modul Presentasi & Panduan Pemakaian Website</div>
-    </div>
 
-    <!-- ======================= TOC ======================= -->
-    <div class="toc-page">
-        <h2>Daftar Isi</h2>
-        <div class="toc-sub">Modul ini terbagi menjadi dua bagian utama</div>
+        <div class="cover-kicker">Dokumentasi Presentasi Magang</div>
+        <h1>VISUAL DASHBOARD<br>Pemetaan &amp; Radar Lokasi Reklame</h1>
+        <p class="cover-sub">
+            Alur Sistem, Pembagian Hak Akses, Integrasi Data Google Spreadsheet, dan Panduan Penggunaan Aplikasi
+        </p>
 
-        <div class="toc-section">
-            <div class="toc-section-title">Bagian A — Presentasi Teknis</div>
-            <div class="toc-item">
-                <span class="toc-item-title">1. Latar Belakang & Tujuan</span>
-                <span class="toc-item-dots"></span>
+        <div class="cover-pill">Jangkauan Radar: Lingkaran Radius 200 Meter</div>
+
+        <div class="cover-card">
+            <div class="cover-card-row">
+                <span><strong>Framework Backend</strong></span>
+                <span>Laravel 13 (PHP 8.3)</span>
             </div>
-            <div class="toc-item">
-                <span class="toc-item-title">2. Arsitektur & Teknologi yang Digunakan</span>
-                <span class="toc-item-dots"></span>
+            <div class="cover-card-row">
+                <span><strong>Database</strong></span>
+                <span>MySQL (Sinkron Google Sheet)</span>
             </div>
-            <div class="toc-item">
-                <span class="toc-item-title">3. Fitur Utama yang Sudah Berjalan</span>
-                <span class="toc-item-dots"></span>
+            <div class="cover-card-row">
+                <span><strong>Peta &amp; Radar</strong></span>
+                <span>Leaflet.js + Google Maps + Street View</span>
             </div>
-            <div class="toc-item">
-                <span class="toc-item-title">4. Logika Pencarian Area Persegi 200m × 200m</span>
-                <span class="toc-item-dots"></span>
+            <div class="cover-card-row">
+                <span><strong>Antarmuka</strong></span>
+                <span>Tailwind CSS v4 (Ramah Usia 30+)</span>
             </div>
-            <div class="toc-item">
-                <span class="toc-item-title">5. Struktur Database</span>
-                <span class="toc-item-dots"></span>
-            </div>
-            <div class="toc-item">
-                <span class="toc-item-title">6. Data Dummy Saat Ini (Area Karawang)</span>
-                <span class="toc-item-dots"></span>
-            </div>
-            <div class="toc-item">
-                <span class="toc-item-title">7. Hasil Pengujian (Testing)</span>
-                <span class="toc-item-dots"></span>
-            </div>
-            <div class="toc-item">
-                <span class="toc-item-title">8. Roadmap Pengembangan Selanjutnya</span>
-                <span class="toc-item-dots"></span>
+            <div class="cover-card-row">
+                <span><strong>Status Pengujian</strong></span>
+                <span>17 Test Passed (104 Assertions)</span>
             </div>
         </div>
 
-        <div class="toc-section">
-            <div class="toc-section-title">Bagian B — Panduan Pemakaian Website</div>
+        <div class="cover-footer">Dinas Pekerjaan Umum dan Penataan Ruang (PUPR) • Desember 2026</div>
+    </div>
+
+    <!-- ======================= DAFTAR ISI ======================= -->
+    <div>
+        <div class="chapter-badge">Pengantar</div>
+        <h2>Daftar Isi Modul</h2>
+        <div class="subtitle">Ringkasan materi untuk presentasi dan panduan operasional tim</div>
+
+        <div class="toc-list">
             <div class="toc-item">
-                <span class="toc-item-title">1. Tampilan Saat Pertama Kali Dibuka</span>
-                <span class="toc-item-dots"></span>
+                <span class="toc-num">Bab 1</span>
+                <div>
+                    <span class="toc-title">Gambaran Umum &amp; Alur Aplikasi</span>
+                    <span class="toc-desc">— Latar belakang, alur dari login hingga baca hasil</span>
+                </div>
             </div>
             <div class="toc-item">
-                <span class="toc-item-title">2. Cara Melakukan Pencarian</span>
-                <span class="toc-item-dots"></span>
+                <span class="toc-num">Bab 2</span>
+                <div>
+                    <span class="toc-title">Sistem Login, Register &amp; 2 Role Pengguna</span>
+                    <span class="toc-desc">— Persetujuan Super Admin, hak akses, dan Catatan Aktivitas</span>
+                </div>
             </div>
             <div class="toc-item">
-                <span class="toc-item-title">3. Cara Membaca Hasil Pencarian</span>
-                <span class="toc-item-dots"></span>
+                <span class="toc-num">Bab 3</span>
+                <div>
+                    <span class="toc-title">Fitur Utama Dashboard &amp; Radar Peta</span>
+                    <span class="toc-desc">— Pencarian cerdas, Radar Biru 200m, Foto &amp; Street View 360°</span>
+                </div>
             </div>
             <div class="toc-item">
-                <span class="toc-item-title">4. Cara Menambah Data Reklame Baru</span>
-                <span class="toc-item-dots"></span>
+                <span class="toc-num">Bab 4</span>
+                <div>
+                    <span class="toc-title">Integrasi Data Real Google Spreadsheet</span>
+                    <span class="toc-desc">— Filter Konfirmasi, auto-sync, proteksi data, dan skema tabel</span>
+                </div>
             </div>
             <div class="toc-item">
-                <span class="toc-item-title">5. Fitur-Fitur Tambahan</span>
-                <span class="toc-item-dots"></span>
+                <span class="toc-num">Bab 5</span>
+                <div>
+                    <span class="toc-title">Panduan Penggunaan Step-by-Step</span>
+                    <span class="toc-desc">— Cara pakai harian untuk Admin dan Super Admin</span>
+                </div>
             </div>
+            <div class="toc-item">
+                <span class="toc-num">Bab 6</span>
+                <div>
+                    <span class="toc-title">Hasil Pengujian Sistem</span>
+                    <span class="toc-desc">— Rekapitulasi verifikasi otomatis PHPUnit</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="box blue" style="margin-top: 22px;">
+            <div class="box-title">Ringkasan Singkat untuk Presentasi</div>
+            Aplikasi ini mempermudah petugas mengecek sebaran titik reklame di suatu wilayah secara cepat. Cukup masuk dengan akun yang sudah disetujui, ketik nama jalan/tempat atau klik langsung di peta, maka sistem memindai seluruh reklame berstatus <strong>Konfirmasi</strong> dalam <strong>radius 200 meter</strong>, mengurutkannya dari jarak terdekat ke terjauh, sekaligus menampilkan foto atau tampilan <strong>Street View 360°</strong>.
         </div>
     </div>
 
-    <!-- ======================= PART A DIVIDER ======================= -->
-    <div class="section-divider">
-        <div class="part-label">Bagian A</div>
-        <h2>Presentasi Teknis</h2>
-        <p>Penjelasan arsitektur sistem, teknologi yang digunakan, fitur-fitur utama, logika pencarian, dan hasil pengujian website Visual Dashboard Reklame.</p>
-        <div class="divider-line"></div>
+    <!-- ======================= BAB 1 ======================= -->
+    <div class="chapter-start">
+        <div class="chapter-badge">Bab 1</div>
+        <h2>Gambaran Umum &amp; Alur Aplikasi</h2>
+        <div class="subtitle">Tujuan pembuatan sistem dan urutan kerja aplikasi dari awal hingga akhir</div>
+
+        <h3>1.1 Latar Belakang &amp; Tujuan</h3>
+        <p>
+            Sebelumnya, data permohonan dan lokasi reklame tersimpan dalam tabel spreadsheet berisi ratusan baris dengan format koordinat yang beragam (derajat-menit-detik maupun desimal). Hal ini menyulitkan petugas saat ingin mengetahui titik reklame mana saja yang berdekatan di satu ruas jalan atau sekitar lokasi survei.
+        </p>
+        <p>
+            Website <strong>Visual Dashboard Reklame</strong> dibangun untuk mengubah data tabel tersebut menjadi <strong>peta radar interaktif</strong> yang mudah dibaca oleh seluruh kalangan pegawai (termasuk pegawai usia 30 tahun ke atas) tanpa perlu memahami koordinat manual.
+        </p>
+
+        <h3>1.2 Alur Aplikasi (6 Langkah Utama)</h3>
+        <div class="flow-grid">
+            <div class="flow-card">
+                <div class="flow-num">1</div>
+                <div class="flow-title">Login / Daftar Akun</div>
+                <div class="flow-desc">User masuk dengan email &amp; password. Pendaftar baru otomatis jadi Admin dan menunggu ACC Super Admin.</div>
+            </div>
+            <div class="flow-card">
+                <div class="flow-num">2</div>
+                <div class="flow-title">Pilih Menu Sidebar</div>
+                <div class="flow-desc">Sidebar menampilkan menu sesuai role: Peta Lokasi, Perbarui Data Sheet, Tambah Titik, plus menu Super Admin.</div>
+            </div>
+            <div class="flow-card">
+                <div class="flow-num">3</div>
+                <div class="flow-title">Tentukan Titik Pusat</div>
+                <div class="flow-desc">Ketik nama tempat/pemilik di kolom pencarian, klik langsung di peta, atau aktifkan GPS perangkat.</div>
+            </div>
+            <div class="flow-card">
+                <div class="flow-num">4</div>
+                <div class="flow-title">Pemindaian Radar 200m</div>
+                <div class="flow-desc">Sistem menghitung jarak Haversine ke semua titik Konfirmasi dan menampilkan Radar Biru radius 200 meter.</div>
+            </div>
+            <div class="flow-card">
+                <div class="flow-num">5</div>
+                <div class="flow-title">Lihat Daftar &amp; Foto</div>
+                <div class="flow-desc">Hasil urut terdekat → terjauh muncul di bawah peta. Klik nama untuk melihat ukuran, koordinat, foto, atau Street View 360°.</div>
+            </div>
+            <div class="flow-card">
+                <div class="flow-num">6</div>
+                <div class="flow-title">Sinkronisasi &amp; Audit</div>
+                <div class="flow-desc">Data otomatis tersinkron dari Google Sheet tiap 5 menit dan setiap aksi tercatat di Catatan Aktivitas.</div>
+            </div>
+        </div>
+
+        <div class="box green">
+            <div class="box-title">Prinsip Desain Ramah Pengguna Usia 30+</div>
+            Ukuran huruf diperbesar, warna tombol dibuat kontras dan tegas, istilah teknis diganti ke bahasa Indonesia sehari-hari (misalnya <em>"Perbarui Data Sheet"</em>, <em>"Ikuti Lokasi Saya"</em>, <em>"Cari Sekarang"</em>), dan tombol-tombol penting selalu menampilkan teks lengkap agar tidak membingungkan.
+        </div>
     </div>
 
-    <!-- ===== A1. Latar Belakang ===== -->
-    <div class="page">
-        <h2><span class="num">1.</span> Latar Belakang & Tujuan</h2>
-        <div class="h2-sub">Mengapa website ini dibangun dan masalah apa yang diselesaikan</div>
+    <!-- ======================= BAB 2 ======================= -->
+    <div class="chapter-start">
+        <div class="chapter-badge">Bab 2</div>
+        <h2>Sistem Login, Register &amp; 2 Role Pengguna</h2>
+        <div class="subtitle">Pengamanan akses aplikasi internal serta pembagian tugas Admin dan Super Admin</div>
 
-        <p>Website ini dirancang sebagai <strong>sistem informasi geografis (GIS) berbasis web</strong> untuk memetakan dan mencari lokasi reklame di suatu wilayah. Pengguna cukup mengetikkan nama tempat, alamat, atau nama pemilik reklame — sistem akan otomatis menampilkan seluruh titik reklame yang berada dalam <strong>area persegi 200m × 200m</strong> dari lokasi tersebut, diurutkan dari jarak terdekat ke terjauh.</p>
-
-        <h3>Masalah yang Diselesaikan</h3>
+        <h3>2.1 Alur Autentikasi &amp; Persetujuan Akun (ACC)</h3>
         <ul>
-            <li>Data reklame tersebar dan sulit divisualisasikan secara spasial</li>
-            <li>Pencarian manual berdasarkan koordinat tidak praktis untuk user awam</li>
-            <li>Tidak ada gambaran visual jarak antar titik reklame</li>
+            <li><strong>Wajib Login:</strong> Seluruh halaman aplikasi dan API dilindungi autentikasi. Pengunjung yang belum login otomatis diarahkan ke halaman <code>/login</code>.</li>
+            <li><strong>Register Otomatis Role Admin:</strong> Calon petugas dapat mendaftar di halaman <code>/register</code> (Nama, Email, Kata Sandi). Sistem otomatis menetapkan <code>role = admin</code> dan <code>status = pending</code>.</li>
+            <li><strong>Approval Super Admin:</strong> Selama status masih <em>Menunggu ACC</em> atau <em>Ditolak</em>, user belum diizinkan login dan akan mendapat pesan penolakan yang jelas. Akun baru aktif setelah Super Admin menekan tombol <strong>ACC</strong> di menu <em>Kelola Akun Petugas</em>.</li>
         </ul>
 
-        <h3>Solusi yang Dibangun</h3>
+        <h3>2.2 Matriks Hak Akses Role</h3>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Fitur / Menu Aplikasi</th>
+                        <th style="width: 110px; text-align: center;">Admin</th>
+                        <th style="width: 120px; text-align: center;">Super Admin</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Peta Lokasi Reklame, Pencarian Tempat/Pemilik &amp; Radar 200m</td>
+                        <td style="text-align: center;"><span class="pill pill-green">Bisa</span></td>
+                        <td style="text-align: center;"><span class="pill pill-green">Bisa</span></td>
+                    </tr>
+                    <tr>
+                        <td>Lihat Foto Reklame, Street View 360° &amp; Google Maps</td>
+                        <td style="text-align: center;"><span class="pill pill-green">Bisa</span></td>
+                        <td style="text-align: center;"><span class="pill pill-green">Bisa</span></td>
+                    </tr>
+                    <tr>
+                        <td>Tambah Titik Reklame Manual (<code>+ Tambah Titik Baru</code>)</td>
+                        <td style="text-align: center;"><span class="pill pill-green">Bisa</span></td>
+                        <td style="text-align: center;"><span class="pill pill-green">Bisa</span></td>
+                    </tr>
+                    <tr>
+                        <td>Upload, Ganti &amp; Hapus Foto Reklame</td>
+                        <td style="text-align: center;"><span class="pill pill-green">Bisa</span></td>
+                        <td style="text-align: center;"><span class="pill pill-green">Bisa</span></td>
+                    </tr>
+                    <tr>
+                        <td>Hapus Data Reklame Input Manual</td>
+                        <td style="text-align: center;"><span class="pill pill-green">Bisa</span></td>
+                        <td style="text-align: center;"><span class="pill pill-green">Bisa</span></td>
+                    </tr>
+                    <tr>
+                        <td>Perbarui Data Sheet (<code>Sync Google Sheet</code>)</td>
+                        <td style="text-align: center;"><span class="pill pill-green">Bisa</span></td>
+                        <td style="text-align: center;"><span class="pill pill-green">Bisa</span></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Kelola Akun Petugas</strong> (ACC / Tolak, Tambah User, Ubah Role, Reset Password, Hapus Akun)</td>
+                        <td style="text-align: center;"><span class="pill pill-rose">Ditolak (403)</span></td>
+                        <td style="text-align: center;"><span class="pill pill-blue">Khusus Super Admin</span></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Catatan Aktivitas</strong> (Audit Log semua pengguna &amp; filter aksi)</td>
+                        <td style="text-align: center;"><span class="pill pill-rose">Ditolak (403)</span></td>
+                        <td style="text-align: center;"><span class="pill pill-blue">Khusus Super Admin</span></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <h3>2.3 Catatan Aktivitas (Audit Trail)</h3>
+        <p>
+            Setiap tindakan penting otomatis dicatat ke tabel <code>activity_logs</code> beserta nama pelaku, role, waktu (WIB), keterangan lengkap, dan alamat IP — meliputi aktivitas <code>login</code>, <code>logout</code>, <code>register</code>, <code>reklame_sync</code>, <code>reklame_create</code>, <code>reklame_delete</code>, <code>reklame_photo_upload</code>, <code>reklame_photo_delete</code>, serta seluruh aksi manajemen akun user.
+        </p>
+    </div>
+
+    <!-- ======================= BAB 3 ======================= -->
+    <div class="chapter-start">
+        <div class="chapter-badge">Bab 3</div>
+        <h2>Fitur Utama Dashboard &amp; Radar Peta</h2>
+        <div class="subtitle">Penjelasan layout 4-lapisan dan kecerdasan pemetaan berbasis radius</div>
+
+        <h3>3.1 Susunan Layout 4 Lapisan</h3>
+        <ol>
+            <li><strong>Sidebar Kiri (Navigasi 2 Role):</strong> Berisi menu utama, aksi cepat (Perbarui Data Sheet &amp; Tambah Titik Baru), menu khusus Super Admin (dengan badge jumlah pendaftar menunggu ACC), profil user, dan tombol Keluar Akun.</li>
+            <li><strong>Kolom Pencarian (Searchbar):</strong> Mendukung pencarian nama tempat/jalan (via OpenStreetMap Nominatim), nama pemilik atau Nomor Resi dari database, tombol contoh cepat, saran otomatis (<em>autocomplete</em>), serta chip <strong>Riwayat Pencarian</strong> terpisah di bawahnya.</li>
+            <li><strong>Peta Radar Reklame (Full Width):</strong> Menampilkan peta Google Maps (bisa ganti ke Google Satelit atau OpenStreetMap) dengan overlay radar interaktif.</li>
+            <li><strong>Daftar Reklame Terdeteksi (Di Bawah Peta):</strong> Menampilkan judul dinamis <em>"Daftar Reklame Terdeteksi di Sekitar: [Nama Lokasi]"</em>, daftar kartu accordion urut terdekat → terjauh, badge Nomor Resi pembeda, tabel detail, dan kontrol foto/Street View.</li>
+        </ol>
+
+        <h3>3.2 Fitur Radar Biru (Radius 200 Meter)</h3>
         <ul>
-            <li>Dashboard visual interaktif dengan peta Google Maps dan daftar hasil model <em>accordion</em></li>
-            <li>Pencarian berbasis nama (bukan koordinat manual) dengan fitur <em>autocomplete</em></li>
-            <li>Perhitungan jarak otomatis menggunakan rumus Haversine</li>
+            <li><strong>Sapuan &amp; Pulse Radar Geografis:</strong> Animasi sapuan radar biru dan gelombang denyut dari pusat terkunci persis pada batas lingkaran geografis <strong>200 meter</strong> (tetap presisi saat peta di-zoom atau digeser). Dapat dimatikan/dinyalakan lewat tombol <em>Efek Radar</em>.</li>
+            <li><strong>Cincin Jarak Internal:</strong> Garis cincin tipis bertingkat (50m, 100m, 150m) tanpa teks angka meter agar nama jalan tetap terbaca jelas.</li>
+            <li><strong>Pin Hijau Berdenyut:</strong> Setiap reklame yang terdeteksi di dalam radius 200m tampil sebagai pin hijau bernomor urut dengan efek ring berdenyut agar langsung mencolok di atas radar biru.</li>
+            <li><strong>Garis Target Terpilih:</strong> Saat satu titik reklame dipilih, garis putus-putus biru menghubungkan pusat radar ke titik tersebut beserta badge jarak target.</li>
+            <li><strong>Mode Ikuti Lokasi Saya (GPS Live):</strong> Memanfaatkan GPS <code>watchPosition</code> untuk menggeser pusat radar secara otomatis mengikuti pergerakan petugas saat survei di lapangan.</li>
         </ul>
 
-        <div class="flow">
-            <div class="flow-step">User mengetik<br>nama tempat</div>
-            <div class="flow-arrow">→</div>
-            <div class="flow-step">Geocoding API<br>→ koordinat</div>
-            <div class="flow-arrow">→</div>
-            <div class="flow-step">Filter area<br>200m × 200m</div>
-            <div class="flow-arrow">→</div>
-            <div class="flow-step">Hitung jarak<br>(Haversine)</div>
-            <div class="flow-arrow">→</div>
-            <div class="flow-step">Hasil + Peta<br>Interaktif</div>
-        </div>
-
-        <div class="page-footer">
-            <span>Modul Visual Dashboard Reklame</span>
-            <span>Bagian A — Presentasi Teknis</span>
+        <h3>3.3 Hybrid Foto Reklame &amp; Street View 360°</h3>
+        <div class="box blue">
+            <div class="box-title">Bagaimana Gambar Lokasi Ditampilkan?</div>
+            Jika titik reklame sudah memiliki <strong>foto asli</strong> (dari upload langsung di web maupun link foto), thumbnail foto langsung tampil di kartu detail dan popup peta (bisa diklik untuk diperbesar). Jika <strong>belum ada foto</strong>, sistem menyediakan tombol <strong>Buka Street View 360°</strong> yang langsung membuka Google Street View tepat di koordinat presisi (7 desimal) titik reklame tersebut, plus tombol <strong>+ Upload Foto Reklame</strong>.
         </div>
     </div>
 
-    <!-- ===== A2. Arsitektur ===== -->
-    <div class="page">
-        <h2><span class="num">2.</span> Arsitektur & Teknologi yang Digunakan</h2>
-        <div class="h2-sub">Stack teknologi backend dan frontend yang membentuk sistem</div>
+    <!-- ======================= BAB 4 ======================= -->
+    <div class="chapter-start">
+        <div class="chapter-badge">Bab 4</div>
+        <h2>Integrasi Data Real Google Spreadsheet</h2>
+        <div class="subtitle">Sinkronisasi satu arah yang aman dari sheet operasional ke database aplikasi</div>
 
-        <h3>Backend (Server-side)</h3>
-        <div class="table-wrap">
-            <table>
-                <thead>
-                    <tr><th>Komponen</th><th>Teknologi</th><th>Fungsi</th></tr>
-                </thead>
-                <tbody>
-                    <tr><td><strong>Framework</strong></td><td>Laravel 13 (PHP 8.3)</td><td>Mengelola routing, controller, model, dan validasi data</td></tr>
-                    <tr><td><strong>Database</strong></td><td>MySQL</td><td>Menyimpan data reklame (pemilik, ukuran, koordinat, alamat)</td></tr>
-                    <tr><td><strong>Geocoding</strong></td><td>OpenStreetMap Nominatim API</td><td>Mengkonversi nama tempat/alamat → koordinat lat &amp; lng</td></tr>
-                    <tr><td><strong>ORM</strong></td><td>Eloquent (bawaan Laravel)</td><td>Abstraksi query database tanpa menulis raw SQL</td></tr>
-                </tbody>
-            </table>
-        </div>
-
-        <h3>Frontend (Client-side)</h3>
-        <div class="table-wrap">
-            <table>
-                <thead>
-                    <tr><th>Komponen</th><th>Teknologi</th><th>Fungsi</th></tr>
-                </thead>
-                <tbody>
-                    <tr><td><strong>Peta Interaktif</strong></td><td>Leaflet.js + Google Maps Tiles</td><td>Menampilkan peta, pin lokasi, dan kotak area 200m × 200m</td></tr>
-                    <tr><td><strong>Styling / UI</strong></td><td>Tailwind CSS v4</td><td>Desain responsif modern tanpa menulis CSS manual</td></tr>
-                    <tr><td><strong>Interaktivitas</strong></td><td>Vanilla JavaScript (Fetch API)</td><td>Pencarian AJAX, autocomplete, accordion tanpa reload</td></tr>
-                </tbody>
-            </table>
-        </div>
-
-        <div class="page-footer">
-            <span>Modul Visual Dashboard Reklame</span>
-            <span>Bagian A — Presentasi Teknis</span>
-        </div>
-    </div>
-
-    <!-- ===== A3. Fitur Utama ===== -->
-    <div class="page">
-        <h2><span class="num">3.</span> Fitur Utama yang Sudah Berjalan</h2>
-        <div class="h2-sub">Empat fitur inti yang membentuk dashboard pencarian reklame</div>
-
-        <h3>🔍 Pencarian Cerdas (Smart Search)</h3>
-        <p>User <strong>tidak perlu tahu koordinat</strong> — cukup ketik nama tempat seperti "Alun-Alun Karawang", nama jalan "Jl. Tuparev", atau nama pemilik reklame "IQBAL". Sistem melakukan geocoding (konversi nama → koordinat) via API Nominatim, lalu menghitung area persegi 200m × 200m di sekeliling titik tersebut.</p>
-        <p>Tersedia <strong>autocomplete</strong> (saran otomatis saat mengetik) yang menampilkan data reklame dari database lokal (badge hijau "Reklame") dan lokasi dari OpenStreetMap (badge biru "Tempat").</p>
-
-        <h3>🗺️ Peta Interaktif (Visual Map)</h3>
-        <p>Menggunakan <strong>Google Maps tiles</strong> sebagai layer utama (bisa switch ke Google Satelit atau OpenStreetMap). Menampilkan pin biru ★ (titik pusat), kotak biru putus-putus (batas 200m × 200m), pin hijau bernomor (reklame dalam area, urut jarak terdekat), dan pin abu-abu (reklame luar area). User bisa klik langsung di peta untuk memindahkan titik pencarian.</p>
-
-        <h3>📋 Daftar Hasil Model Accordion</h3>
-        <p>Setiap hasil ditampilkan sebagai item yang bisa diklik dan menampilkan tabel detail berisi <strong>Ukuran Reklame</strong>, <strong>Koordinat</strong>, dan <strong>Jarak</strong>. Dilengkapi tombol aksi: Fokus di Peta, Salin Koordinat, Google Maps ↗, dan Hapus. Hasil otomatis diurutkan dari jarak terdekat ke paling jauh.</p>
-
-        <h3>➕ Tambah Data & GPS</h3>
-        <p>Form modal untuk menambah data reklame baru langsung dari dashboard. Tombol <strong>"Lokasi Saya"</strong> untuk mengambil posisi GPS perangkat sebagai titik pencarian.</p>
-
-        <div class="page-footer">
-            <span>Modul Visual Dashboard Reklame</span>
-            <span>Bagian A — Presentasi Teknis</span>
-        </div>
-    </div>
-
-    <!-- ===== A4. Logika Pencarian ===== -->
-    <div class="page">
-        <h2><span class="num">4.</span> Logika Pencarian Area Persegi 200m × 200m</h2>
-        <div class="h2-sub">Bagaimana sistem menentukan reklame yang masuk ke dalam area pencarian</div>
-
-        <p>Sesuai spesifikasi tugas, sistem menggunakan <strong>bounding box persegi</strong> (bukan radius lingkaran). Dari titik pusat pencarian, sistem menghitung batas kotak ±100 meter ke empat arah mata angin, menghasilkan area persegi seluas 200m × 200m.</p>
-
-        <div class="ascii-box">Titik pusat: (lat, lng) = misalnya (-6.31030, 107.29317)
-
-Batas kotak:
-  ↑ +100m ke utara    (lat + Δlat)
-  ↓ -100m ke selatan  (lat - Δlat)
-  ← -100m ke barat    (lng - Δlng)
-  → +100m ke timur    (lng + Δlng)
-
-Total area pencarian: 200m × 200m (persegi)</div>
-
-        <h3>Konversi Meter → Derajat Koordinat</h3>
+        <h3>4.1 Sumber Data &amp; Filter Otomatis</h3>
+        <p>
+            Aplikasi terhubung langsung ke Google Spreadsheet <strong>PERCEPATAN REKOMENDASI TEKNIS REKLAME 2026</strong> (tab <code>gid=997903682</code>) melalui export CSV read-only. Saat proses sinkronisasi berjalan:
+        </p>
         <ul>
-            <li><strong>Sumbu Utara-Selatan (latitude):</strong> <code>Δlat = 100m / 6.371.000m</code> (radius bumi) → konversi ke derajat</li>
-            <li><strong>Sumbu Timur-Barat (longitude):</strong> <code>Δlng = 100m / (6.371.000m × cos(lat))</code> → memperhitungkan kelengkungan bumi di lintang tersebut</li>
+            <li><strong>Filter Status:</strong> Hanya baris dengan status <code>Konfirmasi</code> (tidak sensitif huruf besar/kecil) yang dimuat ke radar peta.</li>
+            <li><strong>Konversi Koordinat Multi-Format:</strong> Sistem otomatis mengekstrak koordinat dari kolom <code>TITIK KOORDINAT</code> maupun <code>Catatan / Keterangan Tambahan</code>, mendukung format <strong>DMS</strong> (contoh: <code>6°18'32.8"S 107°18'00.3"E</code>) dan format <strong>Desimal</strong> (contoh: <code>-6.32263, 107.33818</code>).</li>
+            <li><strong>Baris Tanpa Koordinat:</strong> Baris yang belum memiliki koordinat valid otomatis dilewati tanpa mengganggu proses sync.</li>
         </ul>
 
-        <h3>Perhitungan Jarak (Haversine)</h3>
-        <p>Jarak antar dua titik koordinat dihitung menggunakan <strong>rumus Haversine</strong> — rumus trigonometri yang menghitung jarak terpendek di permukaan bola (bumi). Hasilnya akurat dalam satuan meter, sehingga badge jarak di setiap item hasil (misal "± 37 m") menunjukkan jarak sebenarnya antara titik pencarian dan posisi reklame tersebut.</p>
-
-        <h3>Urutan Hasil</h3>
-        <p>Setelah seluruh reklame di dalam area persegi teridentifikasi, sistem mengurutkan hasilnya dari <strong>jarak terkecil (terdekat) ke terbesar (terjauh)</strong>, sesuai spesifikasi tugas.</p>
-
-        <div class="page-footer">
-            <span>Modul Visual Dashboard Reklame</span>
-            <span>Bagian A — Presentasi Teknis</span>
-        </div>
-    </div>
-
-    <!-- ===== A5. Database + A6. Data Dummy ===== -->
-    <div class="page">
-        <h2><span class="num">5.</span> Struktur Database</h2>
-        <div class="h2-sub">Skema tabel reklames yang menyimpan seluruh data titik reklame</div>
-
-        <div class="table-wrap">
-            <table>
-                <thead>
-                    <tr><th>Kolom</th><th>Tipe</th><th>Keterangan</th></tr>
-                </thead>
-                <tbody>
-                    <tr><td><code>id</code></td><td>bigint (auto)</td><td>Primary key</td></tr>
-                    <tr><td><code>owner_name</code></td><td>varchar(150)</td><td>Nama pemilik reklame</td></tr>
-                    <tr><td><code>size</code></td><td>varchar(100)</td><td>Ukuran reklame (misal: 4 x 4 x 1 muka)</td></tr>
-                    <tr><td><code>latitude</code></td><td>decimal(10,7)</td><td>Koordinat lintang</td></tr>
-                    <tr><td><code>longitude</code></td><td>decimal(10,7)</td><td>Koordinat bujur</td></tr>
-                    <tr><td><code>address</code></td><td>varchar(255)</td><td>Alamat / keterangan lokasi (opsional)</td></tr>
-                    <tr><td><code>notes</code></td><td>text</td><td>Catatan tambahan (opsional)</td></tr>
-                    <tr><td><code>created_at</code></td><td>timestamp</td><td>Waktu data dibuat</td></tr>
-                    <tr><td><code>updated_at</code></td><td>timestamp</td><td>Waktu data terakhir diubah</td></tr>
-                </tbody>
-            </table>
-        </div>
-
-        <div class="info-box blue">
-            <strong>📌 Catatan Teknis</strong>
-            Kolom latitude dan longitude diberi index database untuk mempercepat query pencarian spasial.
-        </div>
-
-        <h2 style="margin-top: 32px;"><span class="num">6.</span> Data Dummy Saat Ini (Area Karawang)</h2>
-        <div class="h2-sub">8 titik reklame contoh di sekitar Alun-Alun Karawang</div>
-
-        <div class="table-wrap">
-            <table>
-                <thead>
-                    <tr><th>#</th><th>Pemilik</th><th>Ukuran</th><th>Lokasi</th><th>Status</th></tr>
-                </thead>
-                <tbody>
-                    <tr><td>1</td><td>IQBAL</td><td>3 x 4 x 1 muka</td><td>Jl. Kertabumi, Alun-Alun Karawang</td><td><span class="badge-inside">✅ Dalam Area</span></td></tr>
-                    <tr><td>2</td><td>ANDI PRATAMA</td><td>5 x 10 x 2 muka</td><td>Simpang Masjid Agung Karawang</td><td><span class="badge-inside">✅ Dalam Area</span></td></tr>
-                    <tr><td>3</td><td>ILHAM</td><td>4 x 4 x 1 muka</td><td>Jl. Tuparev Awal, Karawang Kulon</td><td><span class="badge-inside">✅ Dalam Area</span></td></tr>
-                    <tr><td>4</td><td>BAYU</td><td>4 x 6 x 2 muka</td><td>Jl. Dewi Sartika, Karawang</td><td><span class="badge-inside">✅ Dalam Area</span></td></tr>
-                    <tr><td>5</td><td>SITI RAHMA</td><td>2 x 3 x 1 muka</td><td>Pertokoan Karawang Kulon</td><td><span class="badge-inside">✅ Dalam Area</span></td></tr>
-                    <tr><td>6</td><td>BUDI SANTOSO</td><td>6 x 12 x 2 muka</td><td>Jl. Tuparev Selatan</td><td><span class="badge-outside">❌ Luar Area</span></td></tr>
-                    <tr><td>7</td><td>CV MAJU JAYA</td><td>4 x 8 x 1 muka</td><td>Jl. Ahmad Yani, Karawang</td><td><span class="badge-outside">❌ Luar Area</span></td></tr>
-                    <tr><td>8</td><td>PT SINAR ABADI</td><td>8 x 4 x 2 muka</td><td>Simpang Jl. Niaga Karawang</td><td><span class="badge-outside">❌ Luar Area</span></td></tr>
-                </tbody>
-            </table>
-        </div>
-
-        <div class="info-box amber">
-            <strong>⚠ Catatan Penting</strong>
-            Data di atas adalah <strong>data dummy</strong> untuk keperluan demo. Data asli dari perusahaan akan diimpor setelah diterima — bisa melalui file Excel/CSV atau input manual lewat form "Tambah Data".
-        </div>
-
-        <div class="page-footer">
-            <span>Modul Visual Dashboard Reklame</span>
-            <span>Bagian A — Presentasi Teknis</span>
-        </div>
-    </div>
-
-    <!-- ===== A7. Testing + A8. Roadmap ===== -->
-    <div class="page">
-        <h2><span class="num">7.</span> Hasil Pengujian (Testing)</h2>
-        <div class="h2-sub">Verifikasi otomatis menggunakan PHPUnit — framework testing bawaan Laravel</div>
-
-        <div class="table-wrap">
-            <table>
-                <thead>
-                    <tr><th>Test Case</th><th>Status</th><th>Deskripsi</th></tr>
-                </thead>
-                <tbody>
-                    <tr><td>Dashboard renders</td><td><span class="badge-pass">✅ Passed</span></td><td>Halaman utama tampil dengan benar</td></tr>
-                    <tr><td>Search filter 200m²</td><td><span class="badge-pass">✅ Passed</span></td><td>Hanya 5 titik dalam area yang muncul, urut jarak</td></tr>
-                    <tr><td>Geocoding nama tempat</td><td><span class="badge-pass">✅ Passed</span></td><td>Pencarian "Alun-Alun Karawang" → koordinat → hasil</td></tr>
-                    <tr><td>Fallback nama pemilik</td><td><span class="badge-pass">✅ Passed</span></td><td>Pencarian "IQBAL" → langsung cari di database lokal</td></tr>
-                    <tr><td>Autocomplete suggest</td><td><span class="badge-pass">✅ Passed</span></td><td>Saran otomatis dari database + geocoder</td></tr>
-                    <tr><td>Validasi input kosong</td><td><span class="badge-pass">✅ Passed</span></td><td>Query kosong ditolak dengan pesan error</td></tr>
-                    <tr><td>CRUD (tambah + hapus)</td><td><span class="badge-pass">✅ Passed</span></td><td>Data bisa ditambah dan dihapus dengan benar</td></tr>
-                </tbody>
-            </table>
-        </div>
-
-        <div class="info-box green">
-            <strong>✅ Total: 7 test, 24 assertions — semua PASSED.</strong>
-        </div>
-
-        <h2 style="margin-top: 36px;"><span class="num">8.</span> Roadmap Pengembangan Selanjutnya</h2>
-        <div class="h2-sub">Fitur yang belum atau bisa dikembangkan setelah data asli diterima</div>
-
-        <div class="table-wrap">
-            <table>
-                <thead>
-                    <tr><th>Fitur</th><th>Status</th><th>Keterangan</th></tr>
-                </thead>
-                <tbody>
-                    <tr><td>Import data dari Excel/CSV</td><td><span class="badge-pending">🔜 Menunggu</span></td><td>Tinggal dibuat setelah format data dari perusahaan diterima</td></tr>
-                    <tr><td>Sistem Login (Admin vs User)</td><td><span class="badge-pending">🔜 Menunggu</span></td><td>Belum ada keputusan apakah perlu hak akses</td></tr>
-                    <tr><td>Edit data reklame</td><td><span class="badge-pending">🔜 Siap dibuat</span></td><td>Saat ini baru ada tambah &amp; hapus</td></tr>
-                    <tr><td>Filter berdasarkan ukuran</td><td><span class="badge-pending">💡 Opsional</span></td><td>Bisa ditambahkan sebagai filter tambahan</td></tr>
-                    <tr><td>Export hasil ke PDF</td><td><span class="badge-pending">💡 Opsional</span></td><td>Untuk keperluan laporan/cetak</td></tr>
-                </tbody>
-            </table>
-        </div>
-
-        <div class="page-footer">
-            <span>Modul Visual Dashboard Reklame</span>
-            <span>Bagian A — Presentasi Teknis</span>
-        </div>
-    </div>
-
-    <!-- ======================= PART B DIVIDER ======================= -->
-    <div class="section-divider">
-        <div class="part-label">Bagian B</div>
-        <h2>Panduan Pemakaian Website</h2>
-        <p>Penjelasan langkah demi langkah cara menggunakan website Visual Dashboard Reklame, mulai dari saat halaman pertama kali dibuka.</p>
-        <div class="divider-line"></div>
-    </div>
-
-    <!-- ===== B1. Tampilan Awal ===== -->
-    <div class="page">
-        <h2><span class="num">1.</span> Tampilan Saat Pertama Kali Dibuka</h2>
-        <div class="h2-sub">Apa yang langsung terlihat saat mengakses halaman dashboard</div>
-
-        <p>Ketika kita membuka alamat <code>http://localhost:8000</code> di browser, halaman yang muncul adalah <strong>Visual Dashboard</strong> — sebuah halaman tunggal yang sudah menampilkan seluruh fitur pencarian lokasi reklame tanpa perlu navigasi ke halaman lain.</p>
-
-        <p>Di bagian paling atas terdapat <strong>header</strong> berwarna putih yang berisi judul "VISUAL DASHBOARD" beserta badge "Persegi 200m × 200m" yang menunjukkan metode pencarian yang digunakan. Di sebelah kanan header tertera informasi jumlah total data reklame yang ada di database, serta tombol <strong>"+ Tambah Data"</strong> untuk menginput data reklame baru.</p>
-
-        <p>Tepat di bawah header terdapat <strong>kolom pencarian</strong> yang menjadi fitur utama website ini. Kolom ini sudah terisi default dengan nama lokasi "Alun-Alun Karawang, Karawang Barat, Jawa Barat" sebagai contoh awal. Di samping kanan kolom pencarian ada dua tombol: tombol biru <strong>"Pencarian"</strong> untuk menjalankan pencarian, dan tombol <strong>"Lokasi Saya"</strong> untuk mengambil posisi GPS perangkat pengguna. Di atas kolom pencarian juga terdapat tiga tombol contoh cepat — "Alun-Alun Karawang", "IQBAL", dan "Galuh Mas Karawang" — yang bisa langsung diklik untuk melakukan pencarian tanpa perlu mengetik.</p>
-
-        <p>Bagian utama halaman terbagi menjadi <strong>dua kolom</strong>: kolom kiri menampilkan <strong>daftar hasil pencarian</strong> dalam format accordion, dan kolom kanan menampilkan <strong>peta interaktif</strong> yang memvisualisasikan posisi reklame beserta area pencarian 200m × 200m.</p>
-
-        <p>Karena halaman sudah langsung menampilkan hasil dari lokasi default (Alun-Alun Karawang), pengguna akan langsung melihat 5 titik reklame yang berada di dalam area persegi 200m × 200m dari titik tersebut, diurutkan dari yang jaraknya paling dekat ke yang paling jauh.</p>
-
-        <div class="page-footer">
-            <span>Modul Visual Dashboard Reklame</span>
-            <span>Bagian B — Panduan Pemakaian</span>
-        </div>
-    </div>
-
-    <!-- ===== B2. Cara Pencarian ===== -->
-    <div class="page">
-        <h2><span class="num">2.</span> Cara Melakukan Pencarian</h2>
-        <div class="h2-sub">Tiga cara berbeda untuk mencari reklame di sekitar suatu lokasi</div>
-
-        <h3>Cara A — Ketik Nama Tempat atau Alamat</h3>
-        <p>Untuk melakukan pencarian, pengguna cukup menghapus teks yang ada di kolom pencarian, lalu mengetikkan <strong>nama tempat</strong>, <strong>nama jalan</strong>, atau <strong>nama pemilik reklame</strong> yang ingin dicari. Misalnya, pengguna mengetik "Alun-Alun Karawang".</p>
-
-        <p>Saat pengguna mulai mengetik, sistem akan memunculkan <strong>dropdown saran otomatis</strong> di bawah kolom pencarian. Dropdown ini menampilkan dua jenis saran: pertama, data reklame dari database lokal yang cocok dengan kata kunci (ditandai badge hijau bertuliskan "Reklame"), dan kedua, nama-nama tempat atau lokasi dari layanan peta OpenStreetMap yang cocok (ditandai badge biru bertuliskan "Tempat"). Pengguna bisa langsung mengklik salah satu saran tersebut, dan sistem akan otomatis melakukan pencarian di lokasi yang dipilih.</p>
-
-        <p>Jika pengguna tidak ingin memilih dari saran, pengguna bisa langsung menekan tombol <strong>"Pencarian"</strong> atau tekan Enter di keyboard. Sistem akan mencoba mencari lokasi berdasarkan teks yang diketik — pertama dicek apakah teksnya berupa koordinat langsung, jika bukan maka sistem akan mencari nama tempat tersebut melalui layanan geocoding, dan jika tidak ditemukan juga maka sistem akan mencari nama pemilik atau alamat yang cocok di database.</p>
-
-        <h3>Cara B — Klik Langsung di Peta</h3>
-        <p>Selain mengetik, ada cara lain yang lebih mudah: <strong>klik langsung di peta</strong>. Pengguna bisa menggeser dan memperbesar peta ke area yang diinginkan, lalu klik di titik mana saja. Titik yang diklik akan otomatis menjadi pusat pencarian baru, dan sistem langsung mencari reklame di area 200m × 200m dari titik tersebut tanpa perlu mengetik apa pun.</p>
-
-        <h3>Cara C — Gunakan GPS Perangkat</h3>
-        <p>Cara ketiga adalah menggunakan tombol <strong>"Lokasi Saya"</strong>. Saat diklik, browser akan meminta izin untuk mengakses lokasi GPS perangkat. Jika diizinkan, posisi pengguna saat itu langsung dijadikan titik pusat pencarian, sehingga pengguna bisa langsung mengetahui reklame apa saja yang ada di sekitar posisinya saat itu.</p>
-
-        <div class="info-box green">
-            <strong>💡 Tips</strong>
-            Gunakan tombol-tombol contoh cepat ("Alun-Alun Karawang", "IQBAL", "Galuh Mas Karawang") di bawah label pencarian untuk langsung melakukan pencarian tanpa perlu mengetik.
-        </div>
-
-        <div class="page-footer">
-            <span>Modul Visual Dashboard Reklame</span>
-            <span>Bagian B — Panduan Pemakaian</span>
-        </div>
-    </div>
-
-    <!-- ===== B3. Membaca Hasil ===== -->
-    <div class="page">
-        <h2><span class="num">3.</span> Cara Membaca Hasil Pencarian</h2>
-        <div class="h2-sub">Memahami panel daftar hasil (kiri) dan peta interaktif (kanan)</div>
-
-        <h3>Panel Kiri — Daftar Hasil Accordion</h3>
-        <p>Setelah pencarian dilakukan, hasilnya langsung muncul di kedua panel secara bersamaan. Di panel kiri, terdapat daftar reklame yang ditemukan di dalam area persegi 200m × 200m. Setiap item ditampilkan sebagai baris yang bisa diklik (model accordion). Pada setiap baris terlihat nomor urut (berdasarkan jarak terdekat), nama pemilik reklame, ukuran reklame, dan badge jarak dalam meter (misalnya "± 37 m"). Item pertama yang paling dekat akan otomatis terbuka saat hasil pertama kali muncul.</p>
-
-        <p>Ketika pengguna mengklik salah satu nama pemilik, baris tersebut akan membuka dan menampilkan <strong>tabel detail</strong> berisi tiga kolom: Ukuran Reklame, Koordinat, dan Jarak. Di bawah tabel juga ditampilkan alamat lokasi jika tersedia. Lalu terdapat beberapa tombol aksi:</p>
+        <h3>4.2 Mekanisme Auto-Sync &amp; Proteksi Data</h3>
         <ul>
-            <li><strong>Fokus di Peta</strong> — menggerakkan peta dan memperbesar ke posisi pin reklame tersebut sambil membuka popup informasinya</li>
-            <li><strong>Salin</strong> — menyalin koordinat reklame ke clipboard</li>
-            <li><strong>Google Maps ↗</strong> — membuka lokasi tersebut di Google Maps pada tab browser baru</li>
-            <li><strong>Hapus</strong> — menghapus data reklame tersebut dari database</li>
+            <li><strong>Auto-Sync Tiap 5 Menit:</strong> Setiap dashboard dibuka atau dilakukan pencarian, sistem mengecek apakah jeda cache 5 menit sudah lewat. Jika sudah, database diperbarui otomatis di latar belakang.</li>
+            <li><strong>Perlindungan Data Sheet (Read-Only):</strong> Data dari spreadsheet (<code>source = 'sheet'</code>) dilindungi dari penghapusan tidak sengaja di web (tombol hapus disembunyikan dan diblokir <code>403</code> di server). Foto yang diunggah lewat web untuk titik dari sheet tetap terjaga saat sinkronisasi ulang.</li>
+            <li><strong>Data Manual Terpisah:</strong> Titik baru yang ditambahkan lewat menu <em>Tambah Titik Baru</em> diberi tanda <code>source = 'manual'</code> dan badge <em>Input Manual</em> sehingga aman dari pembersihan sinkronisasi sheet.</li>
         </ul>
 
-        <h3>Panel Kanan — Peta Interaktif</h3>
-        <p>Di panel kanan, peta interaktif menampilkan visualisasi dari hasil pencarian. Terdapat sebuah <strong>kotak berwarna biru dengan garis putus-putus</strong> yang menunjukkan batas area persegi 200m × 200m. Di tengah kotak terdapat <strong>pin biru bertanda bintang (★)</strong> yang menandai titik pusat pencarian. Di sekitarnya terdapat <strong>pin-pin hijau bernomor</strong> (1, 2, 3, dst.) yang menunjukkan posisi masing-masing reklame di dalam area, dengan nomor sesuai urutan jarak terdekat. Jika opsi "Tampilkan titik di luar area" dicentang, akan muncul juga <strong>pin-pin abu-abu</strong> yang menandai reklame di luar batas kotak.</p>
-
-        <p>Ketika pengguna mengklik salah satu pin di peta, akan muncul popup kecil berisi nama pemilik, ukuran reklame, koordinat, dan jarak. Secara bersamaan, accordion item yang bersangkutan di panel kiri juga akan otomatis terbuka, sehingga panel kiri dan peta selalu sinkron.</p>
-
-        <p>Di bawah kolom pencarian juga terdapat informasi <strong>"Pusat area"</strong> yang menampilkan nama lokasi dan koordinat titik pusat pencarian yang sedang aktif, sehingga pengguna selalu tahu di mana pusat area 200m × 200m saat ini berada.</p>
-
-        <div class="page-footer">
-            <span>Modul Visual Dashboard Reklame</span>
-            <span>Bagian B — Panduan Pemakaian</span>
+        <h3>4.3 Ringkasan Tabel Database</h3>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Tabel</th>
+                        <th>Fungsi Utama</th>
+                        <th>Kolom Penting</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><code>users</code></td>
+                        <td>Menyimpan akun petugas &amp; status persetujuan</td>
+                        <td><code>name</code>, <code>email</code>, <code>password</code>, <code>role</code>, <code>status</code>, <code>approved_at</code>, <code>approved_by</code></td>
+                    </tr>
+                    <tr>
+                        <td><code>reklames</code></td>
+                        <td>Menyimpan titik reklame (Sheet &amp; Manual)</td>
+                        <td><code>source</code>, <code>external_key</code> (No. Resi), <code>owner_name</code>, <code>size</code>, <code>latitude</code>, <code>longitude</code>, <code>photo_path</code></td>
+                    </tr>
+                    <tr>
+                        <td><code>activity_logs</code></td>
+                        <td>Mencatat riwayat aktivitas sistem (Super Admin)</td>
+                        <td><code>user_id</code>, <code>user_name</code>, <code>user_role</code>, <code>action</code>, <code>description</code>, <code>ip_address</code></td>
+                    </tr>
+                </tbody>
+            </table>
         </div>
     </div>
 
-    <!-- ===== B4. Tambah Data + B5. Fitur Tambahan ===== -->
-    <div class="page">
-        <h2><span class="num">4.</span> Cara Menambah Data Reklame Baru</h2>
-        <div class="h2-sub">Menginput titik reklame baru ke dalam database melalui form modal</div>
+    <!-- ======================= BAB 5 ======================= -->
+    <div class="chapter-start">
+        <div class="chapter-badge">Bab 5</div>
+        <h2>Panduan Penggunaan Step-by-Step</h2>
+        <div class="subtitle">Langkah operasional harian untuk Admin dan Super Admin di localhost</div>
 
-        <p>Untuk menambahkan data reklame baru ke dalam database, pengguna mengklik tombol <strong>"+ Tambah Data"</strong> yang ada di pojok kanan atas header. Sebuah modal (jendela pop-up) akan muncul di tengah layar berisi form input.</p>
-
-        <p>Pengguna diminta mengisi <strong>Nama / Pemilik</strong> (wajib diisi, misal: "CV REKLAME JAYA"), <strong>Ukuran Reklame</strong> (wajib diisi, misal: "4 x 6 x 2 muka"), <strong>Latitude</strong> dan <strong>Longitude</strong> (wajib diisi, berupa angka koordinat). Untuk memudahkan pengisian koordinat, tersedia tombol <strong>"Isi dengan titik pusat pencarian saat ini"</strong> yang akan otomatis mengisi kolom latitude dan longitude dengan koordinat titik pusat pencarian yang sedang aktif di dashboard. Terakhir, ada kolom <strong>Alamat / Keterangan Lokasi</strong> yang bersifat opsional.</p>
-
-        <p>Setelah semua data terisi, pengguna mengklik tombol <strong>"Simpan Data"</strong>. Jika berhasil, modal akan tertutup, angka "Total Database" di header bertambah satu, dan hasil pencarian otomatis di-refresh sehingga data baru langsung muncul di daftar dan di peta jika posisinya berada di dalam area 200m × 200m yang sedang aktif.</p>
-
-        <p>Jika pengguna ingin membatalkan, cukup klik tombol <strong>"Batal"</strong> atau ikon silang (×) di pojok kanan atas modal, dan modal akan tertutup tanpa menyimpan data.</p>
-
-        <h2 style="margin-top: 36px;"><span class="num">5.</span> Fitur-Fitur Tambahan</h2>
-        <div class="h2-sub">Fitur pendukung untuk mempermudah penggunaan dashboard</div>
-
-        <p><strong>Mengganti tampilan peta:</strong> Di pojok kanan atas peta terdapat ikon layer yang jika diklik akan menampilkan tiga pilihan — Google Maps (peta jalan standar), Google Satelit (citra satelit dengan label jalan), dan OpenStreetMap (peta komunitas). Pengguna bisa berpindah antara ketiganya sesuai kebutuhan.</p>
-
-        <p><strong>Menyembunyikan titik di luar area:</strong> Di atas peta terdapat checkbox "Tampilkan titik di luar area". Jika dilepas centangnya, pin-pin abu-abu yang berada di luar kotak 200m × 200m akan disembunyikan, sehingga peta hanya menampilkan reklame yang relevan di dalam area pencarian.</p>
-
-        <p><strong>Mengembalikan posisi peta:</strong> Jika pengguna sudah menggeser atau memperbesar peta terlalu jauh dari area pencarian, bisa klik tombol <strong>"Pusatkan"</strong> di header peta untuk mengembalikan tampilan peta agar kotak area 200m × 200m kembali berada di tengah layar.</p>
-
-        <p><strong>Menghapus data reklame:</strong> Di dalam detail accordion setiap item terdapat tombol <strong>"Hapus"</strong> berwarna merah. Ketika diklik, akan muncul konfirmasi "Hapus data reklame milik [nama]?". Jika pengguna mengklik OK, data tersebut dihapus dari database dan daftar hasil pencarian otomatis diperbarui.</p>
-
-        <div class="info-box blue">
-            <strong>📌 Catatan</strong>
-            Saat ini website berjalan di localhost (komputer lokal). Untuk bisa diakses oleh orang lain melalui internet, website ini perlu di-deploy ke server hosting atau cloud. Proses deployment bisa dilakukan setelah data asli dari perusahaan sudah diterima dan fitur final sudah disetujui.
+        <div class="step-card">
+            <div class="step-head">Langkah 1 — Menyalakan Server Lokal &amp; Login</div>
+            <p style="margin-bottom: 4px;">
+                Pastikan <strong>Laragon</strong> berjalan (Apache &amp; MySQL aktif), lalu buka <code>http://localhost:8000</code>. Sistem akan menampilkan halaman Login.
+            </p>
+            <p style="margin-bottom: 0; font-size: 9.2pt; color: var(--slate-600);">
+                Akun awal bawaan seeder: Super Admin (<code>superadmin@pupr.go.id</code>) &amp; Admin (<code>admin@pupr.go.id</code>), kata sandi: <code>password</code>. Petugas baru juga dapat mendaftar lewat tautan <em>Daftar sebagai Admin</em> lalu menunggu ACC Super Admin.
+            </p>
         </div>
 
-        <div class="page-footer">
-            <span>Modul Visual Dashboard Reklame</span>
-            <span>Bagian B — Panduan Pemakaian</span>
+        <div class="step-card">
+            <div class="step-head">Langkah 2 — Mencari Lokasi &amp; Memindai Radar 200m</div>
+            <ul style="margin-bottom: 0;">
+                <li><strong>Ketik Nama Tempat / Pemilik:</strong> Ketik di kolom pencarian (misal <em>"Alun-Alun Karawang"</em> atau <em>"ROIS PRAMONO"</em>), pilih dari daftar saran yang muncul (lengkap dengan Nomor Resi &amp; koordinat), atau klik tombol <strong>Cari Sekarang</strong>.</li>
+                <li><strong>Klik Langsung di Peta:</strong> Klik titik mana saja pada peta Google Maps untuk memindahkan pusat radar 200m ke lokasi tersebut.</li>
+                <li><strong>Gunakan GPS:</strong> Klik <strong>Lokasi Saya</strong> (sekali cek) atau <strong>Ikuti Lokasi Saya</strong> di atas peta untuk memantau posisi secara langsung saat survei di lapangan.</li>
+            </ul>
+        </div>
+
+        <div class="step-card">
+            <div class="step-head">Langkah 3 — Membaca Daftar Hasil, Foto &amp; Street View 360°</div>
+            <p style="margin-bottom: 4px;">
+                Di bawah peta tersusun daftar reklame yang masuk dalam radius 200m (urut terdekat → terjauh). Setiap baris menampilkan <strong>Nomor Resi</strong> (atau <em>Input Manual</em>) dan ukuran agar titik pemilik yang sama tidak tertukar.
+            </p>
+            <p style="margin-bottom: 0;">
+                Klik baris nama pemilik untuk membuka tabel detail dan mengakses tombol <strong>Lihat di Peta</strong>, <strong>Salin Koordinat</strong>, <strong>Buka Street View 360°</strong>, <strong>Buka Google Maps</strong>, serta <strong>+ Upload Foto Reklame</strong>.
+            </p>
+        </div>
+
+        <div class="step-card">
+            <div class="step-head">Langkah 4 — Memperbarui Data &amp; Menambah Titik Manual</div>
+            <p style="margin-bottom: 0;">
+                Jika ada pembaruan di Google Spreadsheet yang belum muncul otomatis, klik <strong>Perbarui Data Sheet</strong> di sidebar kiri. Untuk menambah titik lapangan yang belum masuk spreadsheet, klik <strong>Tambah Titik Baru</strong> di sidebar, isi data (bisa memakai koordinat pusat pencarian saat ini), dan lampirkan foto jika ada.
+            </p>
+        </div>
+
+        <div class="step-card">
+            <div class="step-head">Langkah 5 — Tugas Khusus Super Admin (ACC Akun &amp; Cek Log)</div>
+            <p style="margin-bottom: 0;">
+                Saat ada petugas baru mendaftar, angka notifikasi kuning muncul di menu <strong>Kelola Akun Petugas</strong> pada sidebar. Super Admin dapat klik <strong>ACC</strong> atau <strong>Tolak</strong>, mengubah role, mereset password, serta memantau seluruh riwayat aksi melalui menu <strong>Catatan Aktivitas</strong>.
+            </p>
+        </div>
+    </div>
+
+    <!-- ======================= BAB 6 ======================= -->
+    <div class="chapter-start">
+        <div class="chapter-badge">Bab 6</div>
+        <h2>Hasil Pengujian Sistem</h2>
+        <div class="subtitle">Verifikasi fungsional otomatis menggunakan PHPUnit (17 Test, 104 Assertions)</div>
+
+        <p>
+            Seluruh alur utama aplikasi — mulai dari autentikasi, persetujuan role, pencarian radius 200m, sinkronisasi Google Spreadsheet, hingga upload foto — telah diuji dengan automated test suite Laravel.
+        </p>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Kelompok Pengujian</th>
+                        <th>Skenario yang Diuji</th>
+                        <th style="width: 95px; text-align: center;">Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>Autentikasi &amp; ACC</strong></td>
+                        <td>Redirect guest ke login, daftar Admin jadi <em>pending</em>, blokir login sebelum ACC &amp; saat ditolak, serta login sukses setelah ACC Super Admin.</td>
+                        <td style="text-align: center;"><span class="pill pill-green">PASSED</span></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Pembatasan 2 Role</strong></td>
+                        <td>Admin bisa akses dashboard/sync namun ditolak (<code>403</code>) di <code>/users</code> dan <code>/activity-logs</code>; Super Admin akses penuh kelola user &amp; log.</td>
+                        <td style="text-align: center;"><span class="pill pill-green">PASSED</span></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Pencarian &amp; Radar 200m</strong></td>
+                        <td>Filter akurat radius 200m, pengurutan jarak terdekat → terjauh, geocoding nama tempat, fallback database lokal, dan saran autocomplete.</td>
+                        <td style="text-align: center;"><span class="pill pill-green">PASSED</span></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Sinkronisasi Google Sheet</strong></td>
+                        <td>Filter status <code>Konfirmasi</code>, parsing DMS &amp; Desimal, mempertahankan data input manual, serta proteksi data Sheet agar tidak terhapus (<code>403</code>).</td>
+                        <td style="text-align: center;"><span class="pill pill-green">PASSED</span></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Foto &amp; Street View 360°</strong></td>
+                        <td>Presisi koordinat URL Street View 360° serta fungsi unggah dan hapus foto reklame pada storage publik.</td>
+                        <td style="text-align: center;"><span class="pill pill-green">PASSED</span></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="box green" style="margin-top: 18px;">
+            <div class="box-title">Ringkasan Akhir Verifikasi</div>
+            <strong>17 test, 104 assertions — 100% PASSED.</strong> Aplikasi siap digunakan untuk demo maupun presentasi di lingkungan instansi.
         </div>
     </div>
 
 </body>
 </html>
-

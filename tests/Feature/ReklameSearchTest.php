@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Reklame;
+use App\Models\User;
 use App\Services\GoogleSheetReklameSync;
 use Database\Seeders\ReklameSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -22,6 +23,8 @@ class ReklameSearchTest extends TestCase
 
         // Prevent automatic live HTTP calls during standard feature tests
         Cache::put(GoogleSheetReklameSync::CACHE_COOLDOWN_KEY, true, now()->addMinutes(5));
+
+        $this->actingAs(User::factory()->create());
     }
 
     public function test_dashboard_renders_successfully(): void
@@ -32,25 +35,32 @@ class ReklameSearchTest extends TestCase
 
         $response->assertStatus(200);
         $response->assertSee('VISUAL DASHBOARD');
-        $response->assertSee('Radius 100m (Diameter 200m)');
-        $response->assertSee('Sync Sheet');
+        $response->assertSee('Radius 200 Meter');
+        $response->assertSee('Perbarui Data Sheet');
+        $response->assertSee('Tambah Titik Baru');
+        $response->assertSee('Peta Radar Reklame');
+        $response->assertSee('Efek Radar: Aktif');
+        $response->assertSee('Ikuti Lokasi Saya');
+        $response->assertSee('reklame-pin-pulse');
+        $response->assertSee('Daftar Reklame Terdeteksi di Sekitar:');
+        $response->assertSee('Riwayat Pencarian:');
     }
 
-    public function test_search_filters_within_100m_radius_circle_and_sorts_by_distance(): void
+    public function test_search_filters_within_200m_radius_circle_and_sorts_by_distance(): void
     {
         $this->seed(ReklameSeeder::class);
 
         $response = $this->getJson('/reklames/search?koordinat=-6.31030,%20107.29317');
 
         $response->assertStatus(200);
-        $response->assertJsonPath('radius_m', 100);
-        $response->assertJsonPath('count', 3);
+        $response->assertJsonPath('radius_m', 200);
+        $response->assertJsonPath('count', 6);
 
         $results = $response->json('results');
-        $this->assertCount(3, $results);
+        $this->assertCount(6, $results);
 
         $owners = array_column($results, 'owner_name');
-        $this->assertSame(['IQBAL', 'ANDI PRATAMA', 'ILHAM'], $owners);
+        $this->assertSame(['IQBAL', 'ANDI PRATAMA', 'ILHAM', 'BAYU', 'SITI RAHMA', 'BUDI SANTOSO'], $owners);
 
         $distances = array_column($results, 'distance_m');
         $sortedDistances = $distances;
@@ -76,7 +86,7 @@ class ReklameSearchTest extends TestCase
         $response = $this->getJson('/reklames/search?q=Alun-Alun%20Karawang');
 
         $response->assertStatus(200);
-        $response->assertJsonPath('count', 3);
+        $response->assertJsonPath('count', 6);
         $response->assertJsonPath('location_name', 'Alun-Alun Karawang, Karawang Barat, Jawa Barat');
     }
 
@@ -244,5 +254,22 @@ class ReklameSearchTest extends TestCase
         $reklame->refresh();
         $this->assertNull($reklame->photo_path);
         Storage::disk('public')->assertMissing($storedPath);
+    }
+
+    public function test_sheet_reklame_cannot_be_deleted_from_web_but_manual_can(): void
+    {
+        $sheetReklame = Reklame::query()->create([
+            'source' => 'sheet',
+            'external_key' => 'OL.SHEET.1',
+            'owner_name' => 'SHEET OWNER',
+            'size' => '3 x 1',
+            'latitude' => -6.31000,
+            'longitude' => 107.30000,
+        ]);
+
+        $this->deleteJson("/reklames/{$sheetReklame->id}")
+            ->assertStatus(403);
+
+        $this->assertDatabaseHas('reklames', ['id' => $sheetReklame->id]);
     }
 }
