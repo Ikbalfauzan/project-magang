@@ -102,8 +102,10 @@ class AuthAndRoleTest extends TestCase
             ->assertSee('Peta Lokasi Reklame')
             ->assertSee('Perbarui Data Sheet')
             ->assertDontSee('Kelola Akun Petugas')
+            ->assertDontSee('Data Terhapus')
             ->assertDontSee('Catatan Aktivitas');
         $this->get(route('admin.users.index'))->assertStatus(403);
+        $this->get(route('admin.archived-reklames.index'))->assertStatus(403);
         $this->get(route('admin.activity-logs'))->assertStatus(403);
     }
 

@@ -256,7 +256,7 @@ class ReklameSearchTest extends TestCase
         Storage::disk('public')->assertMissing($storedPath);
     }
 
-    public function test_sheet_reklame_cannot_be_deleted_from_web_but_manual_can(): void
+    public function test_sheet_reklame_is_archived_on_delete_stays_hidden_after_sync_and_can_be_restored_by_super_admin(): void
     {
         $sheetReklame = Reklame::query()->create([
             'source' => 'sheet',
@@ -267,9 +267,196 @@ class ReklameSearchTest extends TestCase
             'longitude' => 107.30000,
         ]);
 
+        // Admin can delete (archive) sheet reklame
         $this->deleteJson("/reklames/{$sheetReklame->id}")
-            ->assertStatus(403);
+            ->assertStatus(200);
 
-        $this->assertDatabaseHas('reklames', ['id' => $sheetReklame->id]);
+        $sheetReklame->refresh();
+        $this->assertTrue($sheetReklame->is_hidden);
+
+        // Hidden item is excluded from search and suggest
+        $this->getJson('/reklames/search?koordinat=-6.31000,%20107.30000')
+            ->assertStatus(200)
+            ->assertJsonPath('count', 0);
+
+        // Syncing from sheet again must NOT resurrect hidden item
+        $csv = implode("\n", [
+            'No,Nomor Resi,Jenis Permohonan Reklame,Nama Pemohon / Perusahaan,Kategori Pemohon,Masa Proses ,Ukuran / Spesifikasi,Luas/Besaran,Tanggal Masuk,Petugas,Status,Catatan / Keterangan Tambahan,TITIK KOORDINAT,Link BA',
+            '1,OL.SHEET.1,Izin,SHEET OWNER UPDATED,Badan Usaha,10 Hari,3 x 1,,2025-01-21,Mona,Konfirmasi,"-6.31000, 107.30000",,',
+        ]);
+
+        Http::fake([
+            'docs.google.com/*' => Http::response($csv, 200),
+        ]);
+
+        $this->postJson('/reklames/sync')
+            ->assertStatus(200)
+            ->assertJsonPath('total_database_count', 0);
+
+        $this->assertTrue($sheetReklame->fresh()->is_hidden);
+
+        // Admin cannot access archived page
+        $this->get(route('admin.archived-reklames.index'))->assertStatus(403);
+
+        // Super Admin can view archived list and restore item
+        $superAdmin = User::factory()->superAdmin()->create();
+        $this->actingAs($superAdmin);
+
+        $this->get(route('admin.archived-reklames.index'))
+            ->assertStatus(200)
+            ->assertSee('SHEET OWNER UPDATED');
+
+        $this->patch(route('admin.archived-reklames.restore', $sheetReklame))
+            ->assertRedirect();
+
+        $this->assertFalse($sheetReklame->fresh()->is_hidden);
+
+        $this->getJson('/reklames/search?koordinat=-6.31000,%20107.30000')
+            ->assertStatus(200)
+            ->assertJsonPath('count', 1);
+    }
+
+    public function test_can_preview_and_import_from_google_sheet_url_and_survives_main_sync(): void
+    {
+        $csv = implode("\n", [
+            'Nama Perusahaan,Dimensi,Titik Lokasi,Alamat Jalan,Status Berkas',
+            'PT MAJU JAYA,4x8x2 muka,"-6.30950, 107.30050",Jl. Tuparev No. 10,Proses',
+            'CV SINAR BARU,2x3x1 muka,"-6.30980, 107.30080",Jl. Kertabumi,Selesai',
+            'BARIS TANPA KOORDINAT,1x1,tidak valid,Jl. Kosong,Proses',
+        ]);
+
+        Http::fake([
+            'docs.google.com/spreadsheets/d/TEST_SHEET_ID/export*' => Http::response($csv, 200),
+            'docs.google.com/*' => Http::response(
+                "No,Nomor Resi,Jenis Permohonan Reklame,Nama Pemohon / Perusahaan,Kategori Pemohon,Masa Proses ,Ukuran / Spesifikasi,Luas/Besaran,Tanggal Masuk,Petugas,Status,Catatan / Keterangan Tambahan,TITIK KOORDINAT,Link BA\n",
+                200
+            ),
+        ]);
+
+        $preview = $this->postJson(route('reklames.import.preview'), [
+            'sheet_url' => 'https://docs.google.com/spreadsheets/d/TEST_SHEET_ID/edit?gid=123#gid=123',
+        ]);
+
+        $preview->assertStatus(200)
+            ->assertJsonPath('total_rows', 3);
+
+        $token = $preview->json('import_token');
+
+        $store = $this->postJson(route('reklames.import.store'), [
+            'import_token' => $token,
+            'owner_col' => 0,
+            'size_col' => 1,
+            'coord_mode' => 'single',
+            'coord_col' => 2,
+            'address_col' => 3,
+            'status_col' => 4,
+            'status_filter' => null,
+        ]);
+
+        $store->assertStatus(200)
+            ->assertJsonPath('imported_count', 2)
+            ->assertJsonPath('skipped_count', 1)
+            ->assertJsonPath('total_database_count', 2);
+
+        $this->assertDatabaseHas('reklames', [
+            'owner_name' => 'PT MAJU JAYA',
+            'size' => '4x8x2 muka',
+            'source' => 'import',
+        ]);
+
+        $this->assertDatabaseHas('activity_logs', [
+            'action' => 'reklame_import',
+        ]);
+
+        // Main sheet sync must NOT delete imported rows
+        $this->postJson('/reklames/sync')
+            ->assertStatus(200)
+            ->assertJsonPath('total_database_count', 2);
+    }
+
+    public function test_can_preview_and_import_from_csv_file_with_split_coordinates(): void
+    {
+        $csvContent = implode("\n", [
+            'Pemohon;Ukuran;Latitude;Longitude;Lokasi',
+            'TOKO BINTANG;3x2;-6.31100;107.30100;Alun-Alun Karawang',
+        ]);
+
+        $file = UploadedFile::fake()->createWithContent('reklame.csv', $csvContent);
+
+        $preview = $this->postJson(route('reklames.import.preview'), [
+            'file' => $file,
+        ]);
+
+        $preview->assertStatus(200)
+            ->assertJsonPath('total_rows', 1);
+
+        $store = $this->postJson(route('reklames.import.store'), [
+            'import_token' => $preview->json('import_token'),
+            'owner_col' => 0,
+            'size_col' => 1,
+            'coord_mode' => 'split',
+            'lat_col' => 2,
+            'lng_col' => 3,
+            'address_col' => 4,
+        ]);
+
+        $store->assertStatus(200)
+            ->assertJsonPath('imported_count', 1)
+            ->assertJsonPath('skipped_count', 0);
+
+        $this->assertDatabaseHas('reklames', [
+            'owner_name' => 'TOKO BINTANG',
+            'address' => 'Alun-Alun Karawang',
+            'source' => 'import',
+        ]);
+    }
+
+    public function test_can_preview_and_import_from_xlsx_file(): void
+    {
+        $tempPath = tempnam(sys_get_temp_dir(), 'reklame_xlsx_');
+        $zip = new \ZipArchive();
+        $this->assertTrue($zip->open($tempPath, \ZipArchive::CREATE | \ZipArchive::OVERWRITE) === true);
+
+        $zip->addFromString('[Content_Types].xml', '<?xml version="1.0" encoding="UTF-8"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/sharedStrings.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sharedStrings+xml"/></Types>');
+        $zip->addFromString('_rels/.rels', '<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>');
+        $zip->addFromString('xl/workbook.xml', '<?xml version="1.0" encoding="UTF-8"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Sheet1" sheetId="1" r:id="rId1"/></sheets></workbook>');
+        $zip->addFromString('xl/_rels/workbook.xml.rels', '<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/sharedStrings" Target="sharedStrings.xml"/></Relationships>');
+        $zip->addFromString('xl/sharedStrings.xml', '<?xml version="1.0" encoding="UTF-8"?><sst xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" count="6" uniqueCount="6"><si><t>Nama Pemilik</t></si><si><t>Ukuran</t></si><si><t>Koordinat</t></si><si><t>PT EXCEL NUSANTARA</t></si><si><t>5x10</t></si><si><t>-6.31200, 107.30200</t></si></sst>');
+        $zip->addFromString('xl/worksheets/sheet1.xml', '<?xml version="1.0" encoding="UTF-8"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData><row r="1"><c r="A1" t="s"><v>0</v></c><c r="B1" t="s"><v>1</v></c><c r="C1" t="s"><v>2</v></c></row><row r="2"><c r="A2" t="s"><v>3</v></c><c r="B2" t="s"><v>4</v></c><c r="C2" t="s"><v>5</v></c></row></sheetData></worksheet>');
+        $zip->close();
+
+        $uploaded = new UploadedFile(
+            $tempPath,
+            'data-reklame.xlsx',
+            'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+            null,
+            true
+        );
+
+        $preview = $this->postJson(route('reklames.import.preview'), [
+            'file' => $uploaded,
+        ]);
+
+        @unlink($tempPath);
+
+        $preview->assertStatus(200)
+            ->assertJsonPath('total_rows', 1);
+
+        $store = $this->postJson(route('reklames.import.store'), [
+            'import_token' => $preview->json('import_token'),
+            'owner_col' => 0,
+            'size_col' => 1,
+            'coord_mode' => 'single',
+            'coord_col' => 2,
+        ]);
+
+        $store->assertStatus(200)
+            ->assertJsonPath('imported_count', 1);
+
+        $this->assertDatabaseHas('reklames', [
+            'owner_name' => 'PT EXCEL NUSANTARA',
+            'size' => '5x10',
+            'source' => 'import',
+        ]);
     }
 }

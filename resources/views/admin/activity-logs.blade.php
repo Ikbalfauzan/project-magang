@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Log Aktivitas — Visual Dashboard Reklame</title>
+    <link rel="icon" type="image/webp" href="{{ asset('images/logo-pupr.webp') }}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -19,13 +20,13 @@
 
     <div class="flex-1 min-w-0 flex flex-col">
         <!-- Slim Top Header -->
-        <header class="bg-white/95 backdrop-blur-md border-b border-slate-200/80 sticky top-0 z-20 shadow-2xs">
+        <header class="bg-white/95 backdrop-blur-md border-b-2 border-[#F6B60B]/70 sticky top-0 z-20 shadow-2xs">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-wrap items-center justify-between gap-3">
                 <div class="flex items-center gap-3">
                     <button
                         type="button"
                         onclick="toggleSidebar(true)"
-                        class="lg:hidden p-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 cursor-pointer"
+                        class="lg:hidden p-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-[#1B2D62] cursor-pointer"
                         aria-label="Buka menu"
                     >
                         <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">

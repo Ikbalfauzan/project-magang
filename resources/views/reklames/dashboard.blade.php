@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>Visual Dashboard — Pencarian Lokasi Reklame</title>
+    <link rel="icon" type="image/webp" href="{{ asset('images/logo-pupr.webp') }}">
 
     <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -47,7 +48,7 @@
         }
         @keyframes radar-spin {
             from { transform: rotate(0deg); }
-            to { transform: rotate(360deg); }
+            to { transform: rotate(-360deg); }
         }
         @keyframes radar-pulse-ring {
             0% {
@@ -110,13 +111,13 @@
 
     <div class="flex-1 min-w-0 flex flex-col">
         <!-- Slim Top Status Bar -->
-        <header class="bg-white/95 backdrop-blur-md border-b border-slate-200/80 sticky top-0 z-20 shadow-2xs">
+        <header class="bg-white/95 backdrop-blur-md border-b-2 border-[#F6B60B]/70 sticky top-0 z-20 shadow-2xs">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3">
                 <div class="flex items-center gap-3 min-w-0">
                     <button
                         type="button"
                         onclick="toggleSidebar(true)"
-                        class="lg:hidden p-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 cursor-pointer"
+                        class="lg:hidden p-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-[#1B2D62] cursor-pointer"
                         aria-label="Buka menu"
                     >
                         <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -126,24 +127,24 @@
 
                     <div class="min-w-0">
                         <div class="flex flex-wrap items-center gap-2">
-                            <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-slate-900">Peta Lokasi Reklame</h1>
-                            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-blue-50 text-blue-700 border border-blue-200">
-                                <span class="w-2 h-2 rounded-full bg-blue-600"></span>
+                            <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-[#1B2D62]">Peta Lokasi Reklame</h1>
+                            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-[#1B2D62]/10 text-[#1B2D62] border border-[#1B2D62]/20">
+                                <span class="w-2 h-2 rounded-full bg-[#F6B60B]"></span>
                                 Radius 200 Meter
                             </span>
                         </div>
                         <p class="text-sm text-slate-600 mt-0.5">
                             Data resmi Google Sheet (Status: Konfirmasi)
                             <span class="mx-1.5 text-slate-300">•</span>
-                            Diperbarui: <strong id="lastSyncedLabel" class="text-slate-800">{{ $lastSyncedAt ?? 'Belum pernah' }}</strong>
+                            Diperbarui: <strong id="lastSyncedLabel" class="text-[#1B2D62]">{{ $lastSyncedAt ?? 'Belum pernah' }}</strong>
                         </p>
                     </div>
                 </div>
 
                 <div class="flex items-center gap-2">
-                    <span class="inline-flex items-center gap-1.5 text-sm text-slate-700 bg-slate-100 px-3.5 py-2 rounded-xl border border-slate-200">
+                    <span class="inline-flex items-center gap-1.5 text-sm text-[#1B2D62] bg-amber-50/90 px-3.5 py-2 rounded-xl border border-amber-300/70">
                         <span>Total Data:</span>
-                        <strong id="totalDbCount" class="text-slate-900 font-extrabold">{{ $totalDatabaseCount }}</strong>
+                        <strong id="totalDbCount" class="text-[#1B2D62] font-extrabold">{{ $totalDatabaseCount }}</strong>
                         <span>titik</span>
                     </span>
                 </div>
@@ -156,8 +157,8 @@
         <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6">
             <form id="searchForm" class="space-y-4" autocomplete="off">
                 <div class="flex flex-wrap items-center justify-between gap-2.5">
-                    <label for="searchQueryInput" class="inline-flex items-center gap-2 text-base font-bold text-slate-900">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                    <label for="searchQueryInput" class="inline-flex items-center gap-2 text-base font-bold text-[#1B2D62]">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-[#1B2D62]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                         </svg>
                         Cari Lokasi atau Nama Pemilik Reklame
@@ -170,7 +171,7 @@
                             data-quick-query="Pusat Kota Karawang (Area ROIS PRAMONO)"
                             data-quick-lat="-6.30911"
                             data-quick-lng="107.30008"
-                            class="quick-chip inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 text-xs font-bold transition cursor-pointer"
+                            class="quick-chip inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-[#1B2D62]/10 hover:bg-[#1B2D62]/15 text-[#1B2D62] border border-[#1B2D62]/20 text-xs font-bold transition cursor-pointer"
                         >
                             Pusat Karawang
                         </button>
@@ -219,7 +220,7 @@
                         <button
                             type="submit"
                             id="searchBtn"
-                            class="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-blue-600 hover:bg-blue-700 active:scale-[0.99] text-white font-bold text-base shadow-sm shadow-blue-600/20 transition cursor-pointer flex-1 sm:flex-none"
+                            class="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-[#1B2D62] hover:bg-[#14224A] active:scale-[0.99] text-white font-bold text-base shadow-sm shadow-[#1B2D62]/20 border-b-2 border-[#F6B60B] transition cursor-pointer flex-1 sm:flex-none"
                         >
                             <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
@@ -426,7 +427,7 @@
                     <button type="button" id="cancelAddModalBtn" class="px-4 py-2 rounded-xl border border-slate-300 text-sm font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer transition">
                         Batal
                     </button>
-                    <button type="submit" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold cursor-pointer transition shadow-sm">
+                    <button type="submit" class="px-4 py-2 rounded-xl bg-[#1B2D62] hover:bg-[#14224A] text-white text-sm font-semibold border-b-2 border-[#F6B60B] cursor-pointer transition shadow-sm">
                         Simpan Data
                     </button>
                 </div>
@@ -453,6 +454,164 @@
 
     <!-- Hidden inline file input for uploading photo to any existing billboard -->
     <input type="file" id="inlinePhotoInput" accept="image/*" class="hidden">
+
+    <!-- Import Google Sheet / CSV / XLSX Modal -->
+    <div id="importModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/55 backdrop-blur-xs p-4">
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-3xl max-h-[90vh] flex flex-col overflow-hidden">
+            <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50 shrink-0">
+                <div>
+                    <h3 class="text-lg font-bold text-slate-900">Import Data Reklame</h3>
+                    <p class="text-sm text-slate-600">Tambahkan data dari Link Google Sheet atau file Excel (.xlsx) / CSV</p>
+                </div>
+                <button type="button" id="closeImportModalBtn" class="text-slate-400 hover:text-slate-700 p-1.5 rounded-lg hover:bg-slate-200/60 cursor-pointer">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+
+            <div class="p-6 overflow-y-auto space-y-5">
+                <!-- Step 1: Choose Source -->
+                <div id="importStep1" class="space-y-4">
+                    <div class="grid grid-cols-2 gap-2 p-1 rounded-xl bg-slate-100 border border-slate-200">
+                        <button type="button" id="tabImportUrlBtn" class="py-2.5 px-4 rounded-lg text-sm font-bold bg-white text-blue-700 shadow-xs cursor-pointer transition">
+                            Link Google Sheet
+                        </button>
+                        <button type="button" id="tabImportFileBtn" class="py-2.5 px-4 rounded-lg text-sm font-bold text-slate-600 hover:text-slate-900 cursor-pointer transition">
+                            Upload File Excel / CSV
+                        </button>
+                    </div>
+
+                    <div id="importUrlPanel" class="space-y-2">
+                        <label for="importSheetUrlInput" class="block text-sm font-bold text-slate-800">Link Google Sheet</label>
+                        <input
+                            type="url"
+                            id="importSheetUrlInput"
+                            placeholder="https://docs.google.com/spreadsheets/d/..."
+                            class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm focus:border-blue-500 focus:ring-4 focus:ring-blue-500/15 outline-none transition"
+                        >
+                        <p class="text-xs text-slate-500">Pastikan akses Google Sheet sudah diatur ke <strong>Siapa saja yang memiliki link dapat melihat</strong>.</p>
+                    </div>
+
+                    <div id="importFilePanel" class="hidden space-y-2">
+                        <label for="importFileInput" class="block text-sm font-bold text-slate-800">Pilih File (.xlsx atau .csv)</label>
+                        <input
+                            type="file"
+                            id="importFileInput"
+                            accept=".csv,.xlsx,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+                            class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm text-slate-700 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-bold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 cursor-pointer"
+                        >
+                        <p class="text-xs text-slate-500">Mendukung file Excel (.xlsx) atau CSV (.csv) maksimal 10 MB.</p>
+                    </div>
+
+                    <div id="importStep1Error" class="hidden rounded-xl bg-rose-50 border border-rose-200 px-4 py-3 text-sm font-semibold text-rose-700"></div>
+
+                    <div class="flex justify-end gap-2 pt-2">
+                        <button type="button" id="cancelImportStep1Btn" class="px-5 py-2.5 rounded-xl border border-slate-300 text-sm font-bold text-slate-700 hover:bg-slate-50 cursor-pointer transition">
+                            Batal
+                        </button>
+                        <button type="button" id="previewImportBtn" class="px-5 py-2.5 rounded-xl bg-[#1B2D62] hover:bg-[#14224A] text-white text-sm font-bold border-b-2 border-[#F6B60B] cursor-pointer transition shadow-sm">
+                            Muat &amp; Cek Kolom
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Step 2: Column Mapping & Preview -->
+                <div id="importStep2" class="hidden space-y-5">
+                    <div class="rounded-xl bg-blue-50 border border-blue-200 px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+                        <p class="text-sm font-semibold text-blue-900">
+                            Ditemukan <span id="importTotalRowsBadge" class="font-bold">0</span> baris data. Cocokkan kolom di bawah sebelum menyimpan.
+                        </p>
+                        <button type="button" id="backToImportStep1Btn" class="text-xs font-bold text-blue-700 hover:underline cursor-pointer">
+                            &larr; Ganti Sumber Data
+                        </button>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label for="mapOwnerCol" class="block text-sm font-bold text-slate-800 mb-1">Nama Pemohon / Pemilik <span class="text-rose-600">*</span></label>
+                            <select id="mapOwnerCol" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:border-blue-500 outline-none"></select>
+                        </div>
+
+                        <div>
+                            <label for="mapSizeCol" class="block text-sm font-bold text-slate-800 mb-1">Ukuran Reklame</label>
+                            <select id="mapSizeCol" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:border-blue-500 outline-none"></select>
+                        </div>
+
+                        <div class="sm:col-span-2">
+                            <label class="block text-sm font-bold text-slate-800 mb-1.5">Format Kolom Koordinat <span class="text-rose-600">*</span></label>
+                            <div class="flex flex-wrap gap-3">
+                                <label class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-slate-300 text-sm font-semibold text-slate-700 cursor-pointer">
+                                    <input type="radio" name="importCoordMode" value="single" checked class="text-blue-600">
+                                    <span>1 Kolom Gabungan (Lat, Lng)</span>
+                                </label>
+                                <label class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-slate-300 text-sm font-semibold text-slate-700 cursor-pointer">
+                                    <input type="radio" name="importCoordMode" value="split" class="text-blue-600">
+                                    <span>2 Kolom Terpisah (Latitude &amp; Longitude)</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div id="mapSingleCoordWrap" class="sm:col-span-2">
+                            <label for="mapCoordCol" class="block text-sm font-bold text-slate-800 mb-1">Kolom Koordinat <span class="text-rose-600">*</span></label>
+                            <select id="mapCoordCol" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:border-blue-500 outline-none"></select>
+                        </div>
+
+                        <div id="mapSplitLatWrap" class="hidden">
+                            <label for="mapLatCol" class="block text-sm font-bold text-slate-800 mb-1">Kolom Latitude <span class="text-rose-600">*</span></label>
+                            <select id="mapLatCol" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:border-blue-500 outline-none"></select>
+                        </div>
+
+                        <div id="mapSplitLngWrap" class="hidden">
+                            <label for="mapLngCol" class="block text-sm font-bold text-slate-800 mb-1">Kolom Longitude <span class="text-rose-600">*</span></label>
+                            <select id="mapLngCol" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:border-blue-500 outline-none"></select>
+                        </div>
+
+                        <div>
+                            <label for="mapAddressCol" class="block text-sm font-bold text-slate-800 mb-1">Alamat / Lokasi (Opsional)</label>
+                            <select id="mapAddressCol" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:border-blue-500 outline-none"></select>
+                        </div>
+
+                        <div>
+                            <label for="mapResiCol" class="block text-sm font-bold text-slate-800 mb-1">No. Resi / Referensi (Opsional)</label>
+                            <select id="mapResiCol" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:border-blue-500 outline-none"></select>
+                        </div>
+
+                        <div>
+                            <label for="mapStatusCol" class="block text-sm font-bold text-slate-800 mb-1">Kolom Status (Opsional)</label>
+                            <select id="mapStatusCol" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:border-blue-500 outline-none"></select>
+                        </div>
+
+                        <div>
+                            <label for="mapStatusFilter" class="block text-sm font-bold text-slate-800 mb-1">Filter Status (Opsional)</label>
+                            <input type="text" id="mapStatusFilter" placeholder="Kosongkan untuk import semua baris" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:border-blue-500 outline-none">
+                        </div>
+                    </div>
+
+                    <div>
+                        <p class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Contoh 5 Baris Pertama</p>
+                        <div class="overflow-x-auto rounded-xl border border-slate-200">
+                            <table id="importPreviewTable" class="min-w-full text-xs text-left text-slate-700">
+                                <thead class="bg-slate-100 text-slate-800 font-bold"></thead>
+                                <tbody class="divide-y divide-slate-200 bg-white"></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div id="importStep2Error" class="hidden rounded-xl bg-rose-50 border border-rose-200 px-4 py-3 text-sm font-semibold text-rose-700"></div>
+
+                    <div class="flex justify-end gap-2 pt-2">
+                        <button type="button" id="cancelImportStep2Btn" class="px-5 py-2.5 rounded-xl border border-slate-300 text-sm font-bold text-slate-700 hover:bg-slate-50 cursor-pointer transition">
+                            Batal
+                        </button>
+                        <button type="button" id="confirmImportBtn" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold cursor-pointer transition shadow-sm">
+                            Simpan &amp; Import Data
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
 
     <script>
         const initialData = @json($initialResult);
@@ -527,7 +686,7 @@
 
             svg.innerHTML = `
                 <defs>
-                    <linearGradient id="radarSweepGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <linearGradient id="radarSweepGrad" x1="50%" y1="0%" x2="92%" y2="28%">
                         <stop offset="0%" stop-color="#3b82f6" stop-opacity="0.46" />
                         <stop offset="65%" stop-color="#3b82f6" stop-opacity="0.15" />
                         <stop offset="100%" stop-color="#3b82f6" stop-opacity="0" />
@@ -919,19 +1078,20 @@
                                                     Buka Google Maps ↗
                                                 </a>
                                             </div>
-                                            ${item.source === 'sheet' ? `
-                                                <span class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-slate-100 text-slate-600 border border-slate-200 text-xs font-semibold">
-                                                    Sumber: Google Sheet
-                                                </span>
-                                            ` : `
+                                            <div class="flex flex-wrap items-center gap-2">
+                                                ${item.source === 'sheet' ? `
+                                                    <span class="inline-flex items-center px-3 py-1.5 rounded-xl bg-slate-100 text-slate-600 border border-slate-200 text-xs font-semibold">
+                                                        Sumber: Google Sheet
+                                                    </span>
+                                                ` : ''}
                                                 <button
                                                     type="button"
-                                                    onclick="deleteReklame(${item.id}, '${escapeHtml(item.owner_name)}')"
+                                                    onclick="deleteReklame(${item.id}, '${escapeHtml(item.owner_name)}', '${escapeHtml(item.external_key || '')}', '${escapeHtml(item.source)}')"
                                                     class="px-3.5 py-2 rounded-xl text-rose-600 hover:bg-rose-50 border border-rose-200 text-sm font-semibold cursor-pointer transition"
                                                 >
                                                     Hapus Data Reklame
                                                 </button>
-                                            `}
+                                            </div>
                                         </div>
                                     </div>
                                 </div>
@@ -992,8 +1152,13 @@
             }
         };
 
-        window.deleteReklame = async function (id, name) {
-            if (!confirm(`Hapus data reklame milik "${name}"?`)) {
+        window.deleteReklame = async function (id, name, resi = '', source = 'manual') {
+            const label = resi ? `No. Resi: ${resi}` : 'Input Manual';
+            const extraNote = source === 'sheet'
+                ? '\n\nCatatan: Data di file Google Spreadsheet tidak ikut terhapus, dan titik ini tidak akan muncul lagi saat sinkronisasi.'
+                : '';
+
+            if (!confirm(`Yakin ingin menghapus data reklame "${name}" (${label})?${extraNote}`)) {
                 return;
             }
 
@@ -1601,9 +1766,287 @@
             }
         });
 
+        // --- Import Google Sheet / CSV / XLSX Modal ---
+        const importModal = document.getElementById('importModal');
+        const openImportModalBtn = document.getElementById('openImportModalBtn');
+        const closeImportModalBtn = document.getElementById('closeImportModalBtn');
+        const cancelImportStep1Btn = document.getElementById('cancelImportStep1Btn');
+        const cancelImportStep2Btn = document.getElementById('cancelImportStep2Btn');
+        const tabImportUrlBtn = document.getElementById('tabImportUrlBtn');
+        const tabImportFileBtn = document.getElementById('tabImportFileBtn');
+        const importUrlPanel = document.getElementById('importUrlPanel');
+        const importFilePanel = document.getElementById('importFilePanel');
+        const importSheetUrlInput = document.getElementById('importSheetUrlInput');
+        const importFileInput = document.getElementById('importFileInput');
+        const importStep1 = document.getElementById('importStep1');
+        const importStep2 = document.getElementById('importStep2');
+        const importStep1Error = document.getElementById('importStep1Error');
+        const importStep2Error = document.getElementById('importStep2Error');
+        const previewImportBtn = document.getElementById('previewImportBtn');
+        const backToImportStep1Btn = document.getElementById('backToImportStep1Btn');
+        const confirmImportBtn = document.getElementById('confirmImportBtn');
+        let importSourceMode = 'url';
+        let activeImportToken = '';
+
+        function setImportSourceMode(mode) {
+            importSourceMode = mode;
+            if (mode === 'url') {
+                tabImportUrlBtn.className = 'py-2.5 px-4 rounded-lg text-sm font-bold bg-white text-blue-700 shadow-xs cursor-pointer transition';
+                tabImportFileBtn.className = 'py-2.5 px-4 rounded-lg text-sm font-bold text-slate-600 hover:text-slate-900 cursor-pointer transition';
+                importUrlPanel.classList.remove('hidden');
+                importFilePanel.classList.add('hidden');
+            } else {
+                tabImportFileBtn.className = 'py-2.5 px-4 rounded-lg text-sm font-bold bg-white text-blue-700 shadow-xs cursor-pointer transition';
+                tabImportUrlBtn.className = 'py-2.5 px-4 rounded-lg text-sm font-bold text-slate-600 hover:text-slate-900 cursor-pointer transition';
+                importFilePanel.classList.remove('hidden');
+                importUrlPanel.classList.add('hidden');
+            }
+        }
+
+        function resetImportModal() {
+            activeImportToken = '';
+            importStep1Error.classList.add('hidden');
+            importStep2Error.classList.add('hidden');
+            importStep1.classList.remove('hidden');
+            importStep2.classList.add('hidden');
+            setImportSourceMode('url');
+        }
+
+        function closeImportModal() {
+            importModal.classList.add('hidden');
+            importModal.classList.remove('flex');
+        }
+
+        function populateImportSelect(selectId, headers, selectedIndex, required) {
+            const select = document.getElementById(selectId);
+            select.innerHTML = '';
+            if (!required) {
+                const emptyOpt = document.createElement('option');
+                emptyOpt.value = '';
+                emptyOpt.textContent = '-- Tidak Dipakai --';
+                select.appendChild(emptyOpt);
+            }
+            headers.forEach(function (h) {
+                const opt = document.createElement('option');
+                opt.value = String(h.index);
+                opt.textContent = h.name || ('Kolom ' + (h.index + 1));
+                select.appendChild(opt);
+            });
+            if (selectedIndex !== null && selectedIndex !== undefined) {
+                select.value = String(selectedIndex);
+            }
+        }
+
+        function syncCoordModeFields() {
+            const mode = document.querySelector('input[name="importCoordMode"]:checked')?.value || 'single';
+            const singleWrap = document.getElementById('mapSingleCoordWrap');
+            const latWrap = document.getElementById('mapSplitLatWrap');
+            const lngWrap = document.getElementById('mapSplitLngWrap');
+            if (mode === 'split') {
+                singleWrap.classList.add('hidden');
+                latWrap.classList.remove('hidden');
+                lngWrap.classList.remove('hidden');
+            } else {
+                singleWrap.classList.remove('hidden');
+                latWrap.classList.add('hidden');
+                lngWrap.classList.add('hidden');
+            }
+        }
+
+        document.querySelectorAll('input[name="importCoordMode"]').forEach(function (radio) {
+            radio.addEventListener('change', syncCoordModeFields);
+        });
+
+        openImportModalBtn?.addEventListener('click', function () {
+            resetImportModal();
+            importModal.classList.remove('hidden');
+            importModal.classList.add('flex');
+        });
+        closeImportModalBtn?.addEventListener('click', closeImportModal);
+        cancelImportStep1Btn?.addEventListener('click', closeImportModal);
+        cancelImportStep2Btn?.addEventListener('click', closeImportModal);
+        tabImportUrlBtn?.addEventListener('click', function () { setImportSourceMode('url'); });
+        tabImportFileBtn?.addEventListener('click', function () { setImportSourceMode('file'); });
+        backToImportStep1Btn?.addEventListener('click', function () {
+            importStep2.classList.add('hidden');
+            importStep1.classList.remove('hidden');
+        });
+
+        previewImportBtn?.addEventListener('click', async function () {
+            importStep1Error.classList.add('hidden');
+            const formData = new FormData();
+            if (importSourceMode === 'url') {
+                const urlVal = importSheetUrlInput.value.trim();
+                if (!urlVal) {
+                    importStep1Error.textContent = 'Masukkan link Google Sheet terlebih dahulu.';
+                    importStep1Error.classList.remove('hidden');
+                    return;
+                }
+                formData.append('sheet_url', urlVal);
+            } else {
+                const file = importFileInput.files[0];
+                if (!file) {
+                    importStep1Error.textContent = 'Pilih file .csv atau .xlsx terlebih dahulu.';
+                    importStep1Error.classList.remove('hidden');
+                    return;
+                }
+                formData.append('file', file);
+            }
+
+            previewImportBtn.disabled = true;
+            previewImportBtn.textContent = 'Memuat data...';
+
+            try {
+                const response = await fetch(@json(route('reklames.import.preview')), {
+                    method: 'POST',
+                    headers: {
+                        'X-CSRF-TOKEN': csrfToken,
+                        'Accept': 'application/json',
+                    },
+                    body: formData,
+                });
+                const payload = await response.json();
+                if (!response.ok) {
+                    importStep1Error.textContent = payload.message || 'Gagal membaca sumber data.';
+                    importStep1Error.classList.remove('hidden');
+                    return;
+                }
+
+                activeImportToken = payload.import_token;
+                document.getElementById('importTotalRowsBadge').textContent = payload.total_rows;
+                const auto = payload.auto_mapping || {};
+                const headers = payload.headers || [];
+
+                populateImportSelect('mapOwnerCol', headers, auto.owner_col, true);
+                populateImportSelect('mapSizeCol', headers, auto.size_col, false);
+                populateImportSelect('mapCoordCol', headers, auto.coord_col, false);
+                populateImportSelect('mapLatCol', headers, auto.lat_col, false);
+                populateImportSelect('mapLngCol', headers, auto.lng_col, false);
+                populateImportSelect('mapAddressCol', headers, auto.address_col, false);
+                populateImportSelect('mapResiCol', headers, auto.resi_col, false);
+                populateImportSelect('mapStatusCol', headers, auto.status_col, false);
+                document.getElementById('mapStatusFilter').value = '';
+
+                const defaultCoordMode = (auto.lat_col !== null && auto.lat_col !== undefined && auto.lng_col !== null && auto.lng_col !== undefined && (auto.coord_col === null || auto.coord_col === undefined))
+                    ? 'split'
+                    : 'single';
+                const coordRadio = document.querySelector('input[name="importCoordMode"][value="' + defaultCoordMode + '"]');
+                if (coordRadio) {
+                    coordRadio.checked = true;
+                }
+                syncCoordModeFields();
+
+                const thead = document.querySelector('#importPreviewTable thead');
+                const tbody = document.querySelector('#importPreviewTable tbody');
+                thead.innerHTML = '';
+                tbody.innerHTML = '';
+                const headTr = document.createElement('tr');
+                headers.forEach(function (h) {
+                    const th = document.createElement('th');
+                    th.className = 'px-3 py-2 whitespace-nowrap';
+                    th.textContent = h.name || ('Kolom ' + (h.index + 1));
+                    headTr.appendChild(th);
+                });
+                thead.appendChild(headTr);
+
+                (payload.sample_rows || []).forEach(function (row) {
+                    const tr = document.createElement('tr');
+                    headers.forEach(function (h) {
+                        const td = document.createElement('td');
+                        td.className = 'px-3 py-2 whitespace-nowrap max-w-[180px] truncate';
+                        td.textContent = row[h.index] ?? '';
+                        tr.appendChild(td);
+                    });
+                    tbody.appendChild(tr);
+                });
+
+                importStep1.classList.add('hidden');
+                importStep2.classList.remove('hidden');
+            } catch (e) {
+                importStep1Error.textContent = 'Terjadi kesalahan jaringan saat membaca data.';
+                importStep1Error.classList.remove('hidden');
+            } finally {
+                previewImportBtn.disabled = false;
+                previewImportBtn.textContent = 'Muat & Cek Kolom';
+            }
+        });
+
+        confirmImportBtn?.addEventListener('click', async function () {
+            importStep2Error.classList.add('hidden');
+            const coordMode = document.querySelector('input[name="importCoordMode"]:checked')?.value || 'single';
+
+            const body = {
+                import_token: activeImportToken,
+                owner_col: document.getElementById('mapOwnerCol').value,
+                size_col: document.getElementById('mapSizeCol').value || null,
+                coord_mode: coordMode,
+                coord_col: coordMode === 'single' ? (document.getElementById('mapCoordCol').value || null) : null,
+                lat_col: coordMode === 'split' ? (document.getElementById('mapLatCol').value || null) : null,
+                lng_col: coordMode === 'split' ? (document.getElementById('mapLngCol').value || null) : null,
+                address_col: document.getElementById('mapAddressCol').value || null,
+                resi_col: document.getElementById('mapResiCol').value || null,
+                status_col: document.getElementById('mapStatusCol').value || null,
+                status_filter: document.getElementById('mapStatusFilter').value.trim() || null,
+            };
+
+            confirmImportBtn.disabled = true;
+            confirmImportBtn.textContent = 'Mengimpor...';
+
+            try {
+                const response = await fetch(@json(route('reklames.import.store')), {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRF-TOKEN': csrfToken,
+                        'Accept': 'application/json',
+                    },
+                    body: JSON.stringify(body),
+                });
+                const payload = await response.json();
+                if (!response.ok) {
+                    importStep2Error.textContent = payload.message || 'Gagal mengimpor data.';
+                    importStep2Error.classList.remove('hidden');
+                    return;
+                }
+
+                document.getElementById('totalDbCount').textContent = payload.total_database_count;
+                closeImportModal();
+                alert(payload.message);
+
+                await performSearchByCoords(
+                    currentData.center.lat,
+                    currentData.center.lng,
+                    currentData.location_name || '',
+                    { skipHistory: true }
+                );
+            } catch (e) {
+                importStep2Error.textContent = 'Terjadi kesalahan jaringan saat menyimpan data import.';
+                importStep2Error.classList.remove('hidden');
+            } finally {
+                confirmImportBtn.disabled = false;
+                confirmImportBtn.textContent = 'Simpan & Import Data';
+            }
+        });
+
         document.addEventListener('DOMContentLoaded', function () {
             renderSearchHistory();
             initMap();
+
+            const urlParams = new URLSearchParams(window.location.search);
+            const sidebarAction = urlParams.get('action');
+            if (sidebarAction) {
+                urlParams.delete('action');
+                const cleanUrl = window.location.pathname + (urlParams.toString() ? '?' + urlParams.toString() : '');
+                window.history.replaceState({}, '', cleanUrl);
+
+                if (sidebarAction === 'add') {
+                    document.getElementById('openAddModalBtn')?.click();
+                } else if (sidebarAction === 'import') {
+                    document.getElementById('openImportModalBtn')?.click();
+                } else if (sidebarAction === 'sync') {
+                    document.getElementById('syncSheetBtn')?.click();
+                }
+            }
         });
     </script>
 </body>

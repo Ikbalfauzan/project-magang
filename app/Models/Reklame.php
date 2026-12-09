@@ -2,8 +2,10 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Reklame extends Model
 {
@@ -22,6 +24,9 @@ class Reklame extends Model
         'address',
         'notes',
         'photo_path',
+        'is_hidden',
+        'hidden_at',
+        'hidden_by',
     ];
 
     /**
@@ -32,7 +37,25 @@ class Reklame extends Model
         return [
             'latitude' => 'float',
             'longitude' => 'float',
+            'is_hidden' => 'boolean',
+            'hidden_at' => 'datetime',
         ];
+    }
+
+    /**
+     * Scope query to only active (non-hidden) billboards.
+     *
+     * @param  Builder<self>  $query
+     * @return Builder<self>
+     */
+    public function scopeVisible(Builder $query): Builder
+    {
+        return $query->where('is_hidden', false);
+    }
+
+    public function hiddenByUser(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'hidden_by');
     }
 
     /**

@@ -96,7 +96,7 @@ class GoogleSheetReklameSync
 
         return [
             'synced_count' => count($parsedItems),
-            'total_database_count' => Reklame::query()->count(),
+            'total_database_count' => Reklame::query()->visible()->count(),
             'synced_at' => $syncedAt,
         ];
     }

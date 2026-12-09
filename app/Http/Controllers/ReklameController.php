@@ -6,10 +6,13 @@ use App\Models\Reklame;
 use App\Models\User;
 use App\Services\ActivityLogger;
 use App\Services\GoogleSheetReklameSync;
+use App\Services\ReklameImportService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Illuminate\View\View;
 
 class ReklameController extends Controller
@@ -26,7 +29,8 @@ class ReklameController extends Controller
 
     public function __construct(
         private readonly GoogleSheetReklameSync $sheetSync,
-        private readonly ActivityLogger $logger
+        private readonly ActivityLogger $logger,
+        private readonly ReklameImportService $importService
     ) {}
 
     /**
@@ -49,7 +53,7 @@ class ReklameController extends Controller
         return view('reklames.dashboard', [
             'initialQuery' => self::DEFAULT_PLACE_NAME,
             'initialResult' => $searchResult,
-            'totalDatabaseCount' => Reklame::query()->count(),
+            'totalDatabaseCount' => Reklame::query()->visible()->count(),
             'lastSyncedAt' => $this->sheetSync->lastSyncedAt(),
             'autoSyncMinutes' => (int) config('reklame.auto_sync_minutes', 5),
             'pendingUsersCount' => $pendingUsersCount,
@@ -97,8 +101,12 @@ class ReklameController extends Controller
         $suggestions = [];
 
         $localMatches = Reklame::query()
-            ->where('owner_name', 'like', "%{$query}%")
-            ->orWhere('address', 'like', "%{$query}%")
+            ->visible()
+            ->where(function ($q) use ($query): void {
+                $q->where('owner_name', 'like', "%{$query}%")
+                    ->orWhere('address', 'like', "%{$query}%")
+                    ->orWhere('external_key', 'like', "%{$query}%");
+            })
             ->limit(5)
             ->get();
 
@@ -179,8 +187,12 @@ class ReklameController extends Controller
         }
 
         $localMatch = Reklame::query()
-            ->where('owner_name', 'like', "%{$query}%")
-            ->orWhere('address', 'like', "%{$query}%")
+            ->visible()
+            ->where(function ($q) use ($query): void {
+                $q->where('owner_name', 'like', "%{$query}%")
+                    ->orWhere('address', 'like', "%{$query}%")
+                    ->orWhere('external_key', 'like', "%{$query}%");
+            })
             ->first();
 
         if ($localMatch !== null) {
@@ -285,32 +297,166 @@ class ReklameController extends Controller
     }
 
     /**
-     * Delete a manually-added billboard location.
+     * Delete a billboard location.
+     * Sheet-sourced items are archived (is_hidden = true) so auto-sync does not re-add them,
+     * while manually-added items are removed permanently from the database.
      */
     public function destroy(Request $request, Reklame $reklame): JsonResponse
     {
-        if ($reklame->source === 'sheet') {
-            return response()->json([
-                'message' => 'Data dari Google Sheet tidak dapat dihapus dari web. Hapus langsung melalui Google Spreadsheet.',
-            ], 403);
-        }
-
         $ownerName = $reklame->owner_name;
         $lat = $reklame->latitude;
         $lng = $reklame->longitude;
+        $resi = $reklame->external_key ? " ({$reklame->external_key})" : '';
+
+        if ($reklame->source === 'sheet') {
+            $reklame->update([
+                'is_hidden' => true,
+                'hidden_at' => now(),
+                'hidden_by' => $request->user()?->id,
+            ]);
+
+            $this->logger->log(
+                'reklame_delete',
+                "Menghapus data reklame Sheet milik {$ownerName}{$resi} ({$lat}, {$lng})",
+                $request->user(),
+                $request
+            );
+
+            return response()->json([
+                'message' => 'Data reklame berhasil dihapus dari dashboard.',
+            ]);
+        }
 
         $this->deleteLocalPhotoFile($reklame->photo_path);
         $reklame->delete();
 
         $this->logger->log(
             'reklame_delete',
-            "Menghapus data reklame milik {$ownerName} ({$lat}, {$lng})",
+            "Menghapus data reklame manual milik {$ownerName} ({$lat}, {$lng})",
             $request->user(),
             $request
         );
 
         return response()->json([
             'message' => 'Data reklame berhasil dihapus.',
+        ]);
+    }
+
+    /**
+     * Preview columns and sample rows from a Google Sheet URL or uploaded CSV/XLSX file.
+     */
+    public function previewImport(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'sheet_url' => ['nullable', 'string', 'max:2000', 'required_without:file'],
+            'file' => ['nullable', 'file', 'mimes:csv,txt,xlsx', 'max:10240', 'required_without:sheet_url'],
+        ], [
+            'sheet_url.required_without' => 'Masukkan link Google Sheet atau pilih file CSV/Excel terlebih dahulu.',
+            'file.required_without' => 'Pilih file CSV/Excel atau masukkan link Google Sheet terlebih dahulu.',
+            'file.mimes' => 'Format file harus berupa .csv atau .xlsx.',
+            'file.max' => 'Ukuran file maksimal 10 MB.',
+        ]);
+
+        try {
+            if ($request->hasFile('file')) {
+                $rows = $this->importService->loadRowsFromFile($request->file('file'));
+            } else {
+                $rows = $this->importService->loadRowsFromUrl((string) ($validated['sheet_url'] ?? ''));
+            }
+
+            $inspected = $this->importService->inspectRows($rows);
+        } catch (\Throwable $e) {
+            return response()->json([
+                'message' => $e->getMessage() !== '' ? $e->getMessage() : 'Gagal membaca data dari sumber yang diberikan.',
+            ], 422);
+        }
+
+        if ($inspected['data_rows'] === []) {
+            return response()->json([
+                'message' => 'Tidak ada baris data yang ditemukan setelah header.',
+            ], 422);
+        }
+
+        $userId = (int) ($request->user()?->id ?? 0);
+        $importToken = (string) Str::uuid();
+        Cache::put(
+            "reklame_import_{$userId}_{$importToken}",
+            $inspected['data_rows'],
+            now()->addMinutes(20)
+        );
+
+        return response()->json([
+            'import_token' => $importToken,
+            'headers' => $inspected['headers'],
+            'auto_mapping' => $inspected['auto_mapping'],
+            'sample_rows' => $inspected['sample_rows'],
+            'total_rows' => count($inspected['data_rows']),
+        ]);
+    }
+
+    /**
+     * Import previewed rows into the database using the user's column mapping.
+     */
+    public function storeImport(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'import_token' => ['required', 'string', 'max:100'],
+            'owner_col' => ['required', 'integer', 'min:0'],
+            'coord_mode' => ['required', 'string', 'in:single,split'],
+            'coord_col' => ['nullable', 'integer', 'min:0', 'required_if:coord_mode,single'],
+            'lat_col' => ['nullable', 'integer', 'min:0', 'required_if:coord_mode,split'],
+            'lng_col' => ['nullable', 'integer', 'min:0', 'required_if:coord_mode,split'],
+            'size_col' => ['nullable', 'integer', 'min:0'],
+            'address_col' => ['nullable', 'integer', 'min:0'],
+            'resi_col' => ['nullable', 'integer', 'min:0'],
+            'status_col' => ['nullable', 'integer', 'min:0'],
+            'status_filter' => ['nullable', 'string', 'max:100'],
+        ], [
+            'owner_col.required' => 'Kolom Nama Pemohon / Pemilik wajib dipilih.',
+            'coord_col.required_if' => 'Kolom Koordinat wajib dipilih.',
+            'lat_col.required_if' => 'Kolom Latitude wajib dipilih.',
+            'lng_col.required_if' => 'Kolom Longitude wajib dipilih.',
+        ]);
+
+        $userId = (int) ($request->user()?->id ?? 0);
+        $cacheKey = "reklame_import_{$userId}_{$validated['import_token']}";
+        $dataRows = Cache::get($cacheKey);
+
+        if (! is_array($dataRows) || $dataRows === []) {
+            return response()->json([
+                'message' => 'Sesi pratinjau import sudah kedaluwarsa. Silakan muat ulang file atau link Google Sheet.',
+            ], 422);
+        }
+
+        $result = $this->importService->importRows($dataRows, [
+            'owner_col' => (int) $validated['owner_col'],
+            'size_col' => isset($validated['size_col']) ? (int) $validated['size_col'] : null,
+            'coord_mode' => (string) $validated['coord_mode'],
+            'coord_col' => isset($validated['coord_col']) ? (int) $validated['coord_col'] : null,
+            'lat_col' => isset($validated['lat_col']) ? (int) $validated['lat_col'] : null,
+            'lng_col' => isset($validated['lng_col']) ? (int) $validated['lng_col'] : null,
+            'address_col' => isset($validated['address_col']) ? (int) $validated['address_col'] : null,
+            'resi_col' => isset($validated['resi_col']) ? (int) $validated['resi_col'] : null,
+            'status_col' => isset($validated['status_col']) ? (int) $validated['status_col'] : null,
+            'status_filter' => isset($validated['status_filter']) && trim((string) $validated['status_filter']) !== ''
+                ? trim((string) $validated['status_filter'])
+                : null,
+        ]);
+
+        Cache::forget($cacheKey);
+
+        $this->logger->log(
+            'reklame_import',
+            "Mengimpor {$result['imported_count']} titik reklame (dilewati {$result['skipped_count']} baris)",
+            $request->user(),
+            $request
+        );
+
+        return response()->json([
+            'message' => "Berhasil mengimpor {$result['imported_count']} titik reklame ({$result['skipped_count']} baris dilewati).",
+            'imported_count' => $result['imported_count'],
+            'skipped_count' => $result['skipped_count'],
+            'total_database_count' => $result['total_database_count'],
         ]);
     }
 
@@ -435,7 +581,7 @@ class ReklameController extends Controller
      */
     private function findWithinCircle(float $lat, float $lng, string $locationName = ''): array
     {
-        $allReklames = Reklame::query()->get();
+        $allReklames = Reklame::query()->visible()->get();
 
         $inside = [];
         $outside = [];
